@@ -9,6 +9,7 @@
 <meta name="apple-mobile-web-app-title" content="Jeremiah">
 <meta name="theme-color" content="#0b0c12">
 <link rel="apple-touch-icon" href="icon-180.png">
+<link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon-180.png">
 <title>Jeremiah AI</title>
 <meta name="claude:search" content="Jeremiah AI, a personal home dashboard for a TV with todos, a planner, a monthly budget, weather and a daily briefing, plus a phone view for adding tasks and expenses. Dark, minimal, big type. Also called a smart display, wall dashboard or life planner.">
@@ -667,6 +668,7 @@ function phRender(){
     const td=S.todos.slice().sort((a,b)=>a.done-b.done||(a.due||'9').localeCompare(b.due||'9'));
     const cdn=countdown()[0],L=cdn?fmtLeft(cdn.at-Date.now()):null;
     b.innerHTML='<div id="brief2"><div>Hey '+esc(WHO)+'. '+B.lines.map(esc).join(' ')+'</div><div class="big">'+c+B.perDay.toFixed(0)+'</div>safe to spend per day</div>'+
+      (!DEMO&&!pushOn()?'<button class="btn" id="pushBtn" style="width:100%;margin-bottom:12px;background:#fff;color:#000">🔔 Turn on notifications</button>':'')+
       '<div class="row3"><div class="mini"><span>Next deadline</span><b>'+(L?L[0]+' '+L[1]:'None')+'</b><span>'+(cdn?esc(cdn.title.replace(/^deadline\s*/i,'')):'All clear')+'</span></div><div class="mini"><span>Habits today</span><b>'+habits().filter(x=>x.log[t]).length+'/'+habits().length+'</b><span>tap below to tick</span></div></div>'+
       '<div class="sec"><h2>Habits</h2>'+habits().map(h=>{const on=!!h.log[t],st=streak(h);return'<button class="hbp'+(on?' on':'')+'" data-hbp="'+esc(h.id)+'"><span class="ck">'+(on?'✓':'')+'</span>'+esc(h.name)+'<small>'+(st?'🔥 '+st:'')+'</small></button>'}).join('')+'</div>'+
       '<div class="sec"><h2>To do</h2>'+(td.length?td.map(x=>item(x,'todos',x.text,x.due?(x.due<t&&!x.done?'late · ':'')+nice(x.due):'')).join(''):'<p class="empty">Add something above.</p>')+'</div>';
@@ -703,6 +705,7 @@ function phRender(){
       '<label class="f">Apple Calendar link (iCloud public calendar URL)<input name="ics" value="'+esc(s.ics)+'" placeholder="webcal://p…icloud.com/published/…"></label>'+
       '<button class="btn">Save</button></form>'+
       '<h2>Spotify</h2>'+(s.spotify&&s.spotify.refresh?'<p class="empty">Connected. Now playing shows on the TV.</p><button class="btn" id="spx" type="button" style="background:var(--card);color:var(--ink)">Disconnect</button>':'<label class="f">Spotify Client ID (see SETUP.md)<input id="spid" value="'+esc((s.spotify&&s.spotify.clientId)||'')+'"></label><button class="btn" id="spc" type="button" style="background:#1db954">Connect Spotify</button>')+
+      '<h2>Notifications</h2>'+(pushOn()?'<p class="empty">On for '+esc(WHO)+' 🔔 Morning brief at 9, deadline warnings, habit nag at 21:00, budget alerts and partner pings.</p>':'<p class="empty">Morning brief, deadline warnings, habit nag, budget alerts, partner pings.</p>')+'<button class="btn" id="pushBtn2" type="button">'+(pushOn()?'Re-register this phone':'Turn on notifications')+'</button>'+
       '<h2>This phone</h2><p class="empty">Signed in as <b>'+esc(WHO)+'</b>. People: '+esc(P().join(', '))+'</p><button class="btn" id="swme" type="button" style="background:var(--card);color:var(--ink)">Switch person</button>'+
       '<label class="f" style="margin-top:12px">People in the house (comma separated)<input id="ppl" value="'+esc(P().join(', '))+'"></label><button class="btn" id="pplsave" type="button" style="background:var(--card);color:var(--ink)">Save people</button>'+
       '<h2>Links</h2><p class="empty">TV link: <span style="word-break:break-all">'+esc(location.origin+location.pathname+'#tv'+(KEY?'&k='+KEY:''))+'</span></p></div>';
@@ -735,18 +738,38 @@ async function spFinish(){
   const r=await fetch('https://accounts.spotify.com/api/token',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:new URLSearchParams({grant_type:'authorization_code',code,redirect_uri:spRedirect(),client_id:cid,code_verifier:ver})});
   if(!r.ok){toast('Spotify connect failed');return}const j=await r.json();S.settings.spotify={clientId:cid,refresh:j.refresh_token};save();toast('Spotify connected');tab='set';phRender();
 }
+/* ---------- push notifications ---------- */
+const VAPID='BKrE5dAH3A9hC7tdJW5kaTwoN8pUHWWNUvY3UkPFQogrMAcSA1FlLsRclZShSgXvowBK3z6Vi4lTdmX4R8UR9M0';
+const isStandalone=()=>window.navigator.standalone||matchMedia('(display-mode: standalone)').matches;
+const pushOK=()=>'serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window;
+function b64u(s){s=s.replace(/-/g,'+').replace(/_/g,'/');const p='='.repeat((4-s.length%4)%4);const r=atob(s+p);return Uint8Array.from(r,c=>c.charCodeAt(0))}
+async function enablePush(){
+  if(DEMO){toast('Notifications need the real app, not the demo');return}
+  if(!isStandalone()){toast('Open Jeremiah from your home screen first');return}
+  if(!pushOK()){toast('This phone doesn\'t support web notifications (needs iOS 16.4+)');return}
+  try{const perm=await Notification.requestPermission();if(perm!=='granted'){toast('Notifications blocked. Allow them in iPhone Settings > Jeremiah');return}
+    const reg=await navigator.serviceWorker.register('sw.js');await navigator.serviceWorker.ready;
+    let sub=await reg.pushManager.getSubscription();if(!sub)sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64u(VAPID)});
+    await rpc('hq_sub',{p_key:KEY,p_who:WHO,p_sub:sub.toJSON()});
+    try{localStorage.setItem('jai_push','1')}catch(e){}
+    toast('Notifications on 🔔');phRender();
+    fetch(CFG.supabaseUrl+'/functions/v1/notify',{method:'POST',headers:{'Content-Type':'application/json',apikey:CFG.anonKey},body:JSON.stringify({test:true,key:KEY,who:WHO})}).catch(()=>{});
+  }catch(e){toast('Couldn\'t turn on notifications: '+(e.message||e))}
+}
+const pushOn=()=>{try{return localStorage.getItem('jai_push')==='1'&&Notification.permission==='granted'}catch(e){return false}};
 function chooseMe(){
   const b=$('#pbody');b.innerHTML='<div class="sec"><h2>Who\'s phone is this?</h2><p class="empty">Jeremiah uses this for your habits and your budget. Shared tasks and calendar stay shared.</p>'+P().map(p=>'<button class="btn" style="width:100%;margin:6px 0" data-me="'+esc(p)+'">'+esc(p)+'</button>').join('')+'</div>';
   b.querySelectorAll('[data-me]').forEach(x=>x.onclick=()=>{try{localStorage.setItem('jai_me',x.dataset.me)}catch(e){}setWho(x.dataset.me);tab='today';phRender();toast('Hey '+x.dataset.me+' 👋')});
 }
 function startPhone(){
+  if(pushOK()&&pushOn())navigator.serviceWorker.register('sw.js').catch(()=>{});
   $('#logoPh').innerHTML=LOGO;
   $('#ph').classList.remove('hide');if(DEMO)$('#demoNote').classList.remove('hide');
   $('#toTv').href='#tv'+(KEY?'&k='+KEY:'');
   calendar().then(()=>tab==='plan'&&phRender());let _me=null;try{_me=localStorage.getItem('jai_me')}catch(e){}if(!_me&&!DEMO)chooseMe();else phRender();spFinish();
   $('#qa').onsubmit=e=>{e.preventDefault();const m=quickAdd($('#qi').value);$('#qi').value='';if(m){toast(m);phRender()}};
   document.querySelectorAll('#ptabs button').forEach(x=>x.onclick=()=>{tab=x.dataset.t;phRender();scrollTo(0,0)});
-  $('#pbody').addEventListener('click',e=>{const hp=e.target.closest('[data-hbp]');if(hp){const h=habitsAll().find(x=>x.id===hp.dataset.hbp);if(h){const t=today();if(h.log[t])delete h.log[t];else{h.log[t]=true;const n=streak(h);toast(n>1?h.name+' · '+n+' day streak 🔥':h.name+' done')}save();phRender()}return}const it=e.target.closest('.it[data-id]');if(!it)return;const arr=S[it.dataset.k],x=arr.find(y=>y.id===it.dataset.id);if(!x)return;
+  $('#pbody').addEventListener('click',e=>{if(e.target.id==='pushBtn'||e.target.id==='pushBtn2'){enablePush();return}const hp=e.target.closest('[data-hbp]');if(hp){const h=habitsAll().find(x=>x.id===hp.dataset.hbp);if(h){const t=today();if(h.log[t])delete h.log[t];else{h.log[t]=true;const n=streak(h);toast(n>1?h.name+' · '+n+' day streak 🔥':h.name+' done')}save();phRender()}return}const it=e.target.closest('.it[data-id]');if(!it)return;const arr=S[it.dataset.k],x=arr.find(y=>y.id===it.dataset.id);if(!x)return;
     if(e.target.classList.contains('b')){x.done=!x.done;save();phRender()}
     else if(e.target.classList.contains('x')){S[it.dataset.k]=arr.filter(y=>y!==x);save();phRender();toast('Deleted')}});
   document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!DEMO)load().then(phRender)});
