@@ -386,7 +386,7 @@ const tvState={todos:[]};
 
 /* ---- spatial navigation for the remote ---- */
 let fEl=null;
-function setF(el){if(fEl)fEl.classList.remove('fx');fEl=el;if(el){el.classList.add('fx');el.scrollIntoView?.({block:'nearest'});}
+function setF(el){if(fEl)fEl.classList.remove('fx');fEl=el;if(el){el.classList.add('fx');if(!el.closest('#tv'))el.scrollIntoView?.({block:'nearest'});}
   const inSide=!!(el&&el.closest('#side'));if(inSide!==navOpen){navOpen=inSide;$('#side').classList.toggle('open',navOpen);$('#tv').classList.toggle('navopen',navOpen)}}
 function focusables(){return[...document.querySelectorAll('#tv [data-f]')].filter(e=>e.offsetParent!==null&&!e.closest('.hide'))}
 function move(dir){
@@ -601,7 +601,7 @@ function tick(){
 }
 let lastKey=0;
 function startTV(){
-  const tv=$('#tv');tv.classList.remove('hide');bgHue();sideRender();tvRender();weather();calendar().then(tvRender);spotify();
+  document.documentElement.style.overflow=document.body.style.overflow='hidden';const tv=$('#tv');tv.classList.remove('hide');bgHue();sideRender();tvRender();weather();calendar().then(tvRender);spotify();
   if(!S.settings.onboarded)onboard();else{setTimeout(intro,700);setTimeout(()=>setF(document.querySelector('#page [data-f]')),400)}
   setInterval(tick,20000);setInterval(weather,15*60000);setInterval(()=>calendar().then(()=>cur!=='set'&&Date.now()-lastKey>20000&&tvRender()),15*60000);setInterval(spotify,10000);
   setInterval(async()=>{if(DEMO||Date.now()-lastKey<10000)return;try{const v=S.v;await load();if(S.v!==v){const keep=fEl&&(fEl.dataset.todo||fEl.dataset.go);tvRender();if(keep)setF(document.querySelector('[data-todo="'+keep+'"],[data-go="'+keep+'"]'))}}catch(e){}},30000);
