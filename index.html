@@ -266,7 +266,7 @@ function demoMoney(st){const t=today(),d=new Date().getDate();const add=(n,a,c,n
 let S=null,lastSync=0;
 async function rpc(fn,args){
   const r=await fetch(CFG.supabaseUrl+'/rest/v1/rpc/'+fn,{method:'POST',headers:{apikey:CFG.anonKey,'Content-Type':'application/json'},body:JSON.stringify(args)});
-  if(!r.ok)throw new Error(await r.text());return r.json();
+  const tx=await r.text();if(!r.ok)throw new Error(tx);if(!tx)return null;try{return JSON.parse(tx)}catch(e){return null}
 }
 async function load(){
   if(DEMO){try{S=JSON.parse(localStorage.getItem('jai_demo7'))}catch(e){}S=S||demoMoney(sample());migrate();return}
@@ -749,7 +749,7 @@ async function enablePush(){
   if(!pushOK()){toast('This phone doesn\'t support web notifications (needs iOS 16.4+)');return}
   try{const perm=await Notification.requestPermission();if(perm!=='granted'){toast('Notifications blocked. Allow them in iPhone Settings > Jeremiah');return}
     const reg=await navigator.serviceWorker.register('sw.js');await navigator.serviceWorker.ready;
-    if(!VAPID){const r=await fetch(CFG.supabaseUrl+'/functions/v1/notify',{method:'POST',headers:{'Content-Type':'application/json',apikey:CFG.anonKey},body:JSON.stringify({vapid:true})});VAPID=(await r.json()).pub}
+    if(!VAPID){const r=await fetch(CFG.supabaseUrl+'/functions/v1/notify',{method:'POST',headers:{'Content-Type':'application/json',apikey:CFG.anonKey},body:JSON.stringify({vapid:true})});const tj=await r.text();try{VAPID=JSON.parse(tj).pub}catch(e){throw new Error('server said: '+tj.slice(0,60))}}
     await rpc('hq_set',{p_key:KEY,p_state:S});
     let sub=await reg.pushManager.getSubscription();if(!sub)sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64u(VAPID)});
     await rpc('hq_sub',{p_key:KEY,p_who:WHO,p_sub:sub.toJSON()});
