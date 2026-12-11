@@ -779,14 +779,16 @@ function startPhone(){
 
 /* ---------- key prompt (first run in the TV app) ---------- */
 function keyPrompt(){
-  document.body.innerHTML='<div style="position:fixed;inset:0;display:grid;place-items:center;background:radial-gradient(circle at 30% 20%,#5a1d0c,#05060a 60%);font-family:Figtree,system-ui,sans-serif;color:#fff;text-align:center"><div style="width:50vw"><h1 style="font-size:3vw;margin:0 0 1vw">Connect Jeremiah</h1><p style="font-size:1.4vw;color:rgba(255,255,255,.7)">Type your Jeremiah key. It starts with <b>jai-</b>. You only do this once.</p><input id="kk" style="width:100%;font:600 2vw Figtree,system-ui;padding:1.2vw;border-radius:1vw;border:2px solid #fff;background:rgba(0,0,0,.3);color:#fff;text-align:center" value="jai-" autocapitalize="off" autocomplete="off"><p id="ke" style="color:#ff8a65;font-size:1.2vw"></p></div></div>';
+  const ph=!(/^#tv/.test(location.hash)||window.Android);
+  document.body.innerHTML='<div style="position:fixed;inset:0;display:grid;place-items:center;background:radial-gradient(circle at 20% 10%,#ff1f3d55,transparent 60%),radial-gradient(circle at 90% 30%,#2f5bff55,transparent 60%),#06070c;font-family:Figtree,system-ui,sans-serif;color:#fff;text-align:center;padding:20px"><div style="width:'+(ph?'100%;max-width:420px':'50vw')+'"><h1 style="font-size:'+(ph?'30px':'3vw')+';margin:0 0 10px">Connect Jeremiah</h1><p style="font-size:'+(ph?'16px':'1.4vw')+';color:rgba(255,255,255,.7)">Type your Jeremiah key. It starts with <b>jai-</b>. You only do this once.</p><input id="kk" style="width:100%;font:600 '+(ph?'20px':'2vw')+' Figtree,system-ui;padding:'+(ph?'14px':'1.2vw')+';border-radius:12px;border:2px solid #fff;background:rgba(0,0,0,.3);color:#fff;text-align:center" value="jai-" autocapitalize="off" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="go">'+(ph?'<button id="kgo" style="margin-top:12px;width:100%;padding:14px;border:0;border-radius:12px;background:#ff1f3d;color:#fff;font:700 17px Figtree,system-ui">Connect</button>':'')+'<p id="ke" style="color:#ff8a65;font-size:'+(ph?'14px':'1.2vw')+'"></p></div></div>';
   const k=document.getElementById('kk');k.focus();k.setSelectionRange(4,4);
-  k.onkeydown=async e=>{if(e.key!=='Enter')return;const v=k.value.trim().toLowerCase();if(v.length<16){document.getElementById('ke').textContent='Too short';return}
-    try{localStorage.setItem('hq_key',v)}catch(x){}location.replace(location.pathname+'#tv');location.reload()};
+  const go=()=>{const v=k.value.trim().toLowerCase();if(v.length<16){document.getElementById('ke').textContent='Too short';return}
+    try{localStorage.setItem('hq_key',v)}catch(x){}location.replace(location.pathname+(ph?'':'#tv'));location.reload()};
+  k.onkeydown=e=>{if(e.key==='Enter')go()};const kb=document.getElementById('kgo');if(kb)kb.onclick=go;
 }
 window.onAppResume=()=>{if(!DEMO)load().then(()=>{try{tvRender()}catch(e){}}).catch(()=>{})};
 /* ---------- boot ---------- */
-if(CFG&&!KEY&&(/^#tv/.test(location.hash)||window.Android)){keyPrompt()}else load().catch(()=>{S=sample()}).then(()=>{
+if(CFG&&!KEY){keyPrompt()}else load().catch(()=>{S=sample()}).then(()=>{
   const tv=/^#tv/.test(location.hash)||!!window.Android||(window.HQ_CONFIG&&window.HQ_CONFIG.forceTV)||/AFT|Silk/.test(navigator.userAgent);
   tv?startTV():startPhone();
 });
