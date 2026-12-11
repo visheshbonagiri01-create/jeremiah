@@ -2,10 +2,18 @@
 import webpush from "npm:web-push@3.6.7";
 import { createClient } from "npm:@supabase/supabase-js@2";
 
-const PUB = "BKrE5dAH3A9hC7tdJW5kaTwoN8pUHWWNUvY3UkPFQogrMAcSA1FlLsRclZShSgXvowBK3z6Vi4lTdmX4R8UR9M0";
 const cors = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "content-type, apikey, authorization, x-cron" };
 const db = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
-webpush.setVapidDetails("https://visheshbonagiri01-create.github.io/jeremiah/", PUB, Deno.env.get("VAPID_PRIVATE")!);
+// Keys live in the hq_config table, created on first run. No secrets in code.
+async function config() {
+  const { data } = await db.from("hq_config").select("*").eq("id", 1).maybeSingle();
+  if (data) return data;
+  const k = webpush.generateVAPIDKeys();
+  const row = { id: 1, pub: k.publicKey, priv: k.privateKey, cron: crypto.randomUUID() };
+  await db.from("hq_config").insert(row);
+  const { data: again } = await db.from("hq_config").select("*").eq("id", 1).maybeSingle();
+  return again || row;
+}
 
 const pick = (a: string[]) => a[Math.floor(Math.random() * a.length)];
 function ams() {
@@ -39,6 +47,9 @@ function money(S: any, who: string, date: string) {
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
   const body = await req.json().catch(() => ({}));
+  const C = await config();
+  webpush.setVapidDetails("https://visheshbonagiri01-create.github.io/jeremiah/", C.pub, C.priv);
+  if (body.vapid) return new Response(JSON.stringify({ pub: C.pub }), { headers: { ...cors, "Content-Type": "application/json" } });
   const { data: subsAll } = await db.from("hq_subs").select("*");
   if (body.test) {
     const { data } = await db.from("hq_state").select("key").eq("key", body.key).maybeSingle();
@@ -46,7 +57,7 @@ Deno.serve(async (req) => {
     await send((subsAll || []).filter((s: any) => s.space === body.key), body.who, "Jeremiah", "Notifications work. Now go be productive, chud.", "test");
     return new Response("sent", { headers: cors });
   }
-  if (req.headers.get("x-cron") !== Deno.env.get("CRON_SECRET")) return new Response("no", { status: 403, headers: cors });
+  if (req.headers.get("x-cron") !== C.cron) return new Response("no", { status: 403, headers: cors });
 
   const { data: rows } = await db.from("hq_state").select("key,state");
   const { date, hour } = ams(); const now = Date.now();

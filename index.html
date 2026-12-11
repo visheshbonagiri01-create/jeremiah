@@ -739,7 +739,7 @@ async function spFinish(){
   if(!r.ok){toast('Spotify connect failed');return}const j=await r.json();S.settings.spotify={clientId:cid,refresh:j.refresh_token};save();toast('Spotify connected');tab='set';phRender();
 }
 /* ---------- push notifications ---------- */
-const VAPID='BKrE5dAH3A9hC7tdJW5kaTwoN8pUHWWNUvY3UkPFQogrMAcSA1FlLsRclZShSgXvowBK3z6Vi4lTdmX4R8UR9M0';
+let VAPID=null;
 const isStandalone=()=>window.navigator.standalone||matchMedia('(display-mode: standalone)').matches;
 const pushOK=()=>'serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window;
 function b64u(s){s=s.replace(/-/g,'+').replace(/_/g,'/');const p='='.repeat((4-s.length%4)%4);const r=atob(s+p);return Uint8Array.from(r,c=>c.charCodeAt(0))}
@@ -749,6 +749,8 @@ async function enablePush(){
   if(!pushOK()){toast('This phone doesn\'t support web notifications (needs iOS 16.4+)');return}
   try{const perm=await Notification.requestPermission();if(perm!=='granted'){toast('Notifications blocked. Allow them in iPhone Settings > Jeremiah');return}
     const reg=await navigator.serviceWorker.register('sw.js');await navigator.serviceWorker.ready;
+    if(!VAPID){const r=await fetch(CFG.supabaseUrl+'/functions/v1/notify',{method:'POST',headers:{'Content-Type':'application/json',apikey:CFG.anonKey},body:JSON.stringify({vapid:true})});VAPID=(await r.json()).pub}
+    await rpc('hq_set',{p_key:KEY,p_state:S});
     let sub=await reg.pushManager.getSubscription();if(!sub)sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64u(VAPID)});
     await rpc('hq_sub',{p_key:KEY,p_who:WHO,p_sub:sub.toJSON()});
     try{localStorage.setItem('jai_push','1')}catch(e){}
