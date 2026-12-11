@@ -512,6 +512,7 @@ function toast2(m){const t=$('#toast2');if(!t)return;t.textContent=m;t.classList
 /* ---- apps ---- */
 const APPS=[['YouTube','#ff0033',['com.amazon.firetv.youtube','com.google.android.youtube.tv']],['Netflix','#b20710',['com.netflix.ninja']],['Prime Video','#1a98ff',['com.amazon.firebat','com.amazon.avod']],['Disney+','#113ccf',['com.disney.disneyplus']],['Spotify','#1db954',['com.spotify.tv.android']],['Fire TV home','#444',['com.amazon.tv.launcher']]];
 function launch(i){const a=APPS[i];
+  if(window.Android&&Android.launch){if(Android.launch(a[2].join(',')))return;toast2(a[0]+' isn\'t installed');return}
   if(window.fully&&fully.startApplication){for(const p of a[2]){try{fully.startApplication(p);return}catch(e){}}}
   toast2('Open Jeremiah in Fully Kiosk to launch '+a[0]);}
 const PRESETS=[['Lunch',10,'Food'],['Coffee',4,'Food'],['Groceries',25,'Food'],['Drinks',15,'Going out'],['Train',6,'Transport'],['Snack',3,'Food']];
@@ -562,8 +563,8 @@ function intro(){
   const el=$('#intro');el.classList.remove('hide','out');el.innerHTML=el.innerHTML;$('#logoBig').innerHTML=LOGO;
   $('#introP').textContent=g;$('#introS').textContent=lines[0]||'';
   $('#introB').innerHTML=[[cd[0]?fmtLeft(cd[0].at-Date.now()).slice(0,2).join(' '):'Clear','next deadline'],[S.settings.cur+Math.round(M.perDay),'per day'],[hb.filter(x=>x.log[today()]).length+'/'+hb.length,'habits today']].map(x=>'<div class="glass">'+esc(x[0])+'<small>'+esc(x[1])+'</small></div>').join('');
-  setTimeout(()=>{try{if('speechSynthesis'in window){speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(g+' '+lines.join(' '));u.lang='en-GB';u.pitch=.9;u.rate=1.02;const vs=speechSynthesis.getVoices();const v=vs.find(x=>/Daniel|Google UK English Male|en.GB/.test(x.name+' '+x.lang));if(v)u.voice=v;speechSynthesis.speak(u)}}catch(e){}},1600);
-  const end=()=>{el.classList.add('out');setTimeout(()=>el.classList.add('hide'),1000);removeEventListener('keydown',end,true)};
+  setTimeout(()=>{try{if(window.Android&&Android.speak){Android.speak(g+' '+lines.join(' '));return}if('speechSynthesis'in window){speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(g+' '+lines.join(' '));u.lang='en-GB';u.pitch=.9;u.rate=1.02;const vs=speechSynthesis.getVoices();const v=vs.find(x=>/Daniel|Google UK English Male|en.GB/.test(x.name+' '+x.lang));if(v)u.voice=v;speechSynthesis.speak(u)}}catch(e){}},1600);
+  const end=()=>{el.classList.add('out');setTimeout(()=>el.classList.add('hide'),1000);removeEventListener('keydown',end,true);try{window.Android&&Android.stop&&0}catch(e){}};
   setTimeout(end,9000);setTimeout(()=>addEventListener('keydown',end,true),300);
 }
 
@@ -703,9 +704,17 @@ function startPhone(){
   document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!DEMO)load().then(phRender)});
 }
 
+/* ---------- key prompt (first run in the TV app) ---------- */
+function keyPrompt(){
+  document.body.innerHTML='<div style="position:fixed;inset:0;display:grid;place-items:center;background:radial-gradient(circle at 30% 20%,#5a1d0c,#05060a 60%);font-family:Figtree,system-ui,sans-serif;color:#fff;text-align:center"><div style="width:50vw"><h1 style="font-size:3vw;margin:0 0 1vw">Connect Jeremiah</h1><p style="font-size:1.4vw;color:rgba(255,255,255,.7)">Type your Jeremiah key. It starts with <b>jai-</b>. You only do this once.</p><input id="kk" style="width:100%;font:600 2vw Figtree,system-ui;padding:1.2vw;border-radius:1vw;border:2px solid #fff;background:rgba(0,0,0,.3);color:#fff;text-align:center" value="jai-" autocapitalize="off" autocomplete="off"><p id="ke" style="color:#ff8a65;font-size:1.2vw"></p></div></div>';
+  const k=document.getElementById('kk');k.focus();k.setSelectionRange(4,4);
+  k.onkeydown=async e=>{if(e.key!=='Enter')return;const v=k.value.trim().toLowerCase();if(v.length<16){document.getElementById('ke').textContent='Too short';return}
+    try{localStorage.setItem('hq_key',v)}catch(x){}location.replace(location.pathname+'#tv');location.reload()};
+}
+window.onAppResume=()=>{if(!DEMO)load().then(()=>{try{tvRender()}catch(e){}}).catch(()=>{})};
 /* ---------- boot ---------- */
-load().catch(()=>{S=sample()}).then(()=>{
-  const tv=/^#tv/.test(location.hash)||(window.HQ_CONFIG&&window.HQ_CONFIG.forceTV)||/AFT|Silk/.test(navigator.userAgent);
+if(CFG&&!KEY&&(/^#tv/.test(location.hash)||window.Android)){keyPrompt()}else load().catch(()=>{S=sample()}).then(()=>{
+  const tv=/^#tv/.test(location.hash)||!!window.Android||(window.HQ_CONFIG&&window.HQ_CONFIG.forceTV)||/AFT|Silk/.test(navigator.userAgent);
   tv?startTV():startPhone();
 });
 addEventListener('hashchange',()=>location.reload());
