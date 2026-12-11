@@ -751,14 +751,15 @@ async function enablePush(){
     const reg=await navigator.serviceWorker.register('sw.js');await navigator.serviceWorker.ready;
     if(!VAPID){const r=await fetch(CFG.supabaseUrl+'/functions/v1/notify',{method:'POST',headers:{'Content-Type':'application/json',apikey:CFG.anonKey},body:JSON.stringify({vapid:true})});const tj=await r.text();try{VAPID=JSON.parse(tj).pub}catch(e){throw new Error('server said: '+tj.slice(0,60))}}
     await rpc('hq_set',{p_key:KEY,p_state:S});
-    let sub=await reg.pushManager.getSubscription();if(!sub)sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64u(VAPID)});
+    let old=await reg.pushManager.getSubscription();if(old){try{await old.unsubscribe()}catch(e){}}
+    const sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64u(VAPID)});
     await rpc('hq_sub',{p_key:KEY,p_who:WHO,p_sub:sub.toJSON()});
-    try{localStorage.setItem('jai_push','1')}catch(e){}
+    try{localStorage.setItem('jai_push2','1')}catch(e){}
     toast('Notifications on 🔔');phRender();
     fetch(CFG.supabaseUrl+'/functions/v1/notify',{method:'POST',headers:{'Content-Type':'application/json',apikey:CFG.anonKey},body:JSON.stringify({test:true,key:KEY,who:WHO})}).catch(()=>{});
   }catch(e){toast('Couldn\'t turn on notifications: '+(e.message||e))}
 }
-const pushOn=()=>{try{return localStorage.getItem('jai_push')==='1'&&Notification.permission==='granted'}catch(e){return false}};
+const pushOn=()=>{try{return localStorage.getItem('jai_push2')==='1'&&Notification.permission==='granted'}catch(e){return false}};
 function chooseMe(){
   const b=$('#pbody');b.innerHTML='<div class="sec"><h2>Who\'s phone is this?</h2><p class="empty">Jeremiah uses this for your habits and your budget. Shared tasks and calendar stay shared.</p>'+P().map(p=>'<button class="btn" style="width:100%;margin:6px 0" data-me="'+esc(p)+'">'+esc(p)+'</button>').join('')+'</div>';
   b.querySelectorAll('[data-me]').forEach(x=>x.onclick=()=>{try{localStorage.setItem('jai_me',x.dataset.me)}catch(e){}setWho(x.dataset.me);tab='today';phRender();toast('Hey '+x.dataset.me+' 👋')});
