@@ -33,16 +33,6 @@ async function send(subs: any[], who: string | null, title: string, body: string
     catch (e: any) { if (e?.statusCode === 404 || e?.statusCode === 410) await db.from("hq_subs").delete().eq("endpoint", s.endpoint); }
   }
 }
-function money(S: any, who: string, date: string) {
-  const pre = date.slice(0, 7), b = (S.budgets && S.budgets[who]) || S.budget || { limit: 0, cats: [] };
-  const ex = (S.expenses || []).filter((e: any) => e.date?.startsWith(pre) && (e.who || S.people?.[0]) === who);
-  const spent = ex.reduce((a: number, e: any) => a + +e.amount, 0);
-  const [y, m, d] = date.split("-").map(Number); const dim = new Date(y, m, 0).getDate(), daysLeft = dim - d + 1;
-  const bills = (S.bills || []).filter((x: any) => (x.who || S.people?.[0]) === who && x.day >= d).reduce((a: number, x: any) => a + +x.amount, 0);
-  const perDay = Math.max(0, (b.limit - spent - bills) / daysLeft);
-  const cats = (b.cats || []).map((c: any) => { const s = ex.filter((e: any) => e.cat === c.name).reduce((a: number, e: any) => a + +e.amount, 0); return { ...c, spent: s, pct: c.limit ? s / c.limit : 0 }; });
-  return { spent, limit: +b.limit || 0, perDay, cats };
-}
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
@@ -65,18 +55,17 @@ Deno.serve(async (req) => {
     const S = row.state; if (!S || !S.todos) continue;
     const subs = (subsAll || []).filter((s: any) => s.space === row.key); if (!subs.length) continue;
     const people: string[] = S.people || [S.settings?.name || "Vishesh"];
-    const cur = S.settings?.cur || "€";
     const evs = (S.events || []).map((e: any) => ({ ...e, at: amsToMs(e.date, e.time) }));
     const dls = evs.filter((e: any) => /deadline|exam|presentation|due/i.test(e.title) && e.at > now).sort((a: any, b: any) => a.at - b.at);
     const habitsOf = (p: string) => (S.habits || []).filter((h: any) => (h.who || people[0]) === p);
 
     for (const p of people) {
-      const M = money(S, p, date);
       // 1. Morning briefing 9:00-11:59
       if (hour >= 9 && hour < 12 && await once(`am:${row.key}:${p}:${date}`)) {
         const open = (S.todos || []).filter((t: any) => !t.done).length;
+        const gl = (S.goals || []).filter((g: any) => g.who === p && g.now < g.target).length, goalTxt = gl ? ` ${gl} goal${gl === 1 ? "" : "s"} to go.` : "";
         const dl = dls[0] ? `${dls[0].title.replace(/^deadline\s*/i, "")} in ${Math.max(1, Math.round((dls[0].at - now) / 864e5))}d. ` : "";
-        await send(subs, p, `Morning, ${p} ☀️`, `${dl}${open} task${open === 1 ? "" : "s"} open. ${cur}${Math.round(M.perDay)} to spend today. ${pick(["Lock in.", "Let's get it, chud.", "No excuses today.", "Main character energy only."])}`, "am");
+        await send(subs, p, `Morning, ${p} ☀️`, `${dl}${open} task${open === 1 ? "" : "s"} open.${goalTxt} ${pick(["Lock in.", "Let's get it, chud.", "No excuses today.", "Main character energy only."])}`, "am");
       }
       // 3. Habit nag 21:00-22:59
       if (hour >= 21 && hour < 23) {
@@ -84,13 +73,6 @@ Deno.serve(async (req) => {
         if (miss.length && await once(`nag:${row.key}:${p}:${date}`))
           await send(subs, p, "Jeremiah is watching 👀", `${miss.map((h: any) => h.name).join(", ")} still not done. ${pick(["Jeremiah is disappointed but not surprised.", "Chud behaviour. Fix it.", "You have till midnight."])}`, "nag");
       }
-      // 4. Budget alerts
-      const mon = date.slice(0, 7);
-      for (const c of M.cats) {
-        if (c.pct >= 1 && await once(`b100:${row.key}:${p}:${c.name}:${mon}`)) await send(subs, p, `${c.name} budget: cooked 💀`, `${cur}${Math.round(c.spent)} of ${cur}${c.limit} gone. Step away from the app, chud.`, "budget");
-        else if (c.pct >= .8 && c.pct < 1 && await once(`b80:${row.key}:${p}:${c.name}:${mon}`)) await send(subs, p, `${c.name} at ${Math.round(c.pct * 100)}%`, `${cur}${Math.round(c.limit - c.spent)} left on ${c.name.toLowerCase()} this month. Careful.`, "budget");
-      }
-      if (M.limit && M.spent > M.limit && await once(`bover:${row.key}:${p}:${mon}`)) await send(subs, p, "Over budget 🚨", `${cur}${Math.round(M.spent - M.limit)} over this month. Your bank account is filing a complaint.`, "budget");
       // 5. Partner pings
       for (const h of habitsOf(p)) {
         if ((h.log || {})[date] && await once(`hb:${row.key}:${h.id}:${date}`))

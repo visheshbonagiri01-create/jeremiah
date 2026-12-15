@@ -12,7 +12,7 @@
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon-180.png">
 <title>Jeremiah AI</title>
-<meta name="claude:search" content="Jeremiah AI, a personal home dashboard for a TV with todos, a planner, a monthly budget, weather and a daily briefing, plus a phone view for adding tasks and expenses. Dark, minimal, big type. Also called a smart display, wall dashboard or life planner.">
+<meta name="claude:search" content="Jeremiah AI, a personal home dashboard for a TV with todos, a planner, goals, TV apps, weather and a daily briefing, plus a phone view for adding tasks and goals. Dark, minimal, big type. Also called a smart display, wall dashboard or life planner.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Sofia+Sans+Condensed:wght@600;800&family=Instrument+Sans:wght@400;600&family=Figtree:wght@500;600;700;800&family=Anton&family=Archivo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <script src="config.js" onerror="window.HQ_CONFIG=null"></script>
@@ -76,7 +76,7 @@ button,input,select{font:inherit;color:inherit}
 .card h3 svg{width:1.2vw;height:1.2vw}
 .big{font-family:"Figtree",system-ui,sans-serif}
 /* home */
-.pg.home{grid-template-columns:1.35fr 1fr 1fr;grid-template-rows:1.3fr .9fr auto}.pg.home .apps{grid-column:span 3}
+.pg.home{grid-template-columns:1.35fr 1fr 1fr;grid-template-rows:auto 1.3fr .9fr}.pg.home .apps{grid-column:span 3}
 .hero{grid-row:span 1;background:linear-gradient(135deg,rgba(255,31,61,.55),rgba(31,75,255,.25));}
 .hero p{margin:0;font-size:1.35vw;line-height:1.45;font-weight:500}
 .hero .amt{font:800 4.6vw/1 "Figtree",system-ui,sans-serif;letter-spacing:-.03em;margin-top:auto}
@@ -109,12 +109,9 @@ button,input,select{font:inherit;color:inherit}
 .empty{color:var(--t3);font-size:1.1vw}
 /* charts */
 svg.ch{width:100%;flex:1;min-height:0;overflow:visible}
-.kp{display:grid;grid-template-columns:repeat(4,1fr);gap:1.4vw}
-.kp .card{padding:1.1vw 1.4vw;gap:.4vw}.kp .card b{font:800 2.5vw/1 "Figtree",system-ui,sans-serif;letter-spacing:-.02em}.kp .card span{color:var(--t2);font-size:1vw}
-.pg.money{grid-template-columns:1.6fr 1fr;grid-template-rows:auto auto 1fr auto}
-.pg.money .kp{grid-column:span 2}
-.cat{display:grid;gap:.25vw;font-size:.95vw}.cat>div:first-child{display:flex;justify-content:space-between}.cat span{color:var(--t2)}
-.track{height:.6vw;border-radius:99px;background:rgba(255,255,255,.1);overflow:hidden}.track i{display:block;height:100%;border-radius:99px;transition:width 1s cubic-bezier(.2,.8,.2,1)}
+.pg.goals{grid-template-columns:1fr 1fr}
+.gl{display:grid;gap:.5vw;padding:.9vw 1vw;border-radius:.8vw}.gl>div:first-child{display:flex;justify-content:space-between;font-weight:600;font-size:1.3vw}.gl small{color:var(--t2);font-size:1vw}.gl.done>div:first-child{color:var(--t2);text-decoration:line-through}
+.track{height:.6vw;background:rgba(255,255,255,.1);overflow:hidden}.track i{display:block;height:100%}
 .pg.cal{grid-template-columns:repeat(7,1fr)}
 .day h4{margin:0;font:700 1.25vw "Figtree",system-ui,sans-serif}.day h4 span{display:block;font:800 2.6vw/1 "Figtree",system-ui,sans-serif}
 .day.now{background:linear-gradient(180deg,rgba(255,31,61,.45),rgba(31,75,255,.15))}
@@ -145,7 +142,7 @@ svg.ch{width:100%;flex:1;min-height:0;overflow:visible}
 #onb input:focus{outline:.15vw solid #fff}
 #onb .dots{display:flex;gap:.6vw}#onb .dots i{width:.6vw;height:.6vw;border-radius:50%;background:var(--t3)}#onb .dots i.on{background:#fff;width:1.8vw;border-radius:99px;transition:.4s}
 .apps{display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));grid-auto-flow:column;gap:1.2vw}
-.app{height:6.4vw;border-radius:1.4vw;display:flex;align-items:flex-end;padding:1vw 1.2vw;font:700 1.3vw/1 "Figtree",system-ui,sans-serif;position:relative;overflow:hidden}
+.app{height:7.6vw;border-radius:1.4vw;display:flex;align-items:flex-end;padding:1vw 1.2vw;font:700 1.3vw/1 "Figtree",system-ui,sans-serif;position:relative;overflow:hidden}
 .app::before{content:"";position:absolute;inset:0;background:var(--c);opacity:.85}
 .app::after{content:"";position:absolute;inset:0;background:linear-gradient(160deg,rgba(255,255,255,.35),transparent 45%)}
 .app span{position:relative;z-index:1}.app i{position:absolute;right:1vw;top:.9vw;z-index:1;font-style:normal;font-size:.8vw;opacity:.8}
@@ -222,10 +219,10 @@ label.f input{padding:12px;border-radius:10px;border:1px solid var(--line);backg
 <div id="ph" class="hide">
   <header><h1 style="display:flex;align-items:center;gap:10px"><svg viewBox="0 0 64 64" width="34" height="34" id="logoPh"></svg>Jeremiah</h1><a href="#tv" id="toTv">TV / laptop view</a></header>
   <div class="demo hide" id="demoNote">Jeremiah demo: sample data, saved only on this device. Add your Supabase details in config.js to sync with the TV.</div>
-  <form id="qa"><input id="qi" placeholder="12 food lunch · gym tomorrow 18:00 · todo call mom" autocomplete="off" enterkeyhint="done"><button>Add</button></form>
-  <div id="hint">Starts with a number = expense. Has a time = event. Anything else = todo. Works with today, tomorrow, mon to sun, or 24/12.</div>
+  <form id="qa"><input id="qi" placeholder="gym tomorrow 18:00 · call mom fri · goal read 5 books" autocomplete="off" enterkeyhint="done"><button>Add</button></form>
+  <div id="hint">Has a time = event. Starts with goal = goal. Anything else = todo. Works with today, tomorrow, mon to sun, or 24/12.</div>
   <div id="pbody"></div>
-  <nav id="ptabs"><button data-t="today" class="on">Today</button><button data-t="plan">Plan</button><button data-t="money">Money</button><button data-t="set">Setup</button></nav>
+  <nav id="ptabs"><button data-t="today" class="on">Today</button><button data-t="plan">Plan</button><button data-t="goals">Goals</button><button data-t="set">Setup</button></nav>
   <div id="toast"></div>
 </div>
 
@@ -263,7 +260,7 @@ label.f input{padding:12px;border-radius:10px;border:1px solid var(--line);backg
 .app{background:#121212!important;border:1px solid var(--line);align-items:flex-end}
 .app::before{inset:auto auto 0 0!important;width:100%;height:.45vw;opacity:1!important}.app::after{display:none}
 .app span{font-size:1.9vw!important}.app i{font-family:"Archivo",sans-serif;text-transform:uppercase;letter-spacing:.12em;color:var(--t2)}
-.track{background:#222!important}.bar i,.np .bar i{background:var(--paper)!important}
+.track{background:#222!important}.track i{background:var(--red)}.bar i,.np .bar i{background:var(--paper)!important}
 .np .art{background:#1a1a1a!important;border:1px solid var(--line)}
 .kp .card span{text-transform:uppercase;letter-spacing:.12em;font-size:.8vw!important}
 .row2{background:transparent!important;border-bottom:1px solid var(--line)}
@@ -325,14 +322,11 @@ function sample(){
   const y=new Date().getFullYear();
   return{todos:[{id:uid(),text:'Sort out shifts on 21 and 23 Dec (clash with Bihar trip)',due:today(),done:false}],
   events:[{id:uid(),title:'DEADLINE Dutch A2',date:'2026-12-13',time:'22:59'},{id:uid(),title:'DEADLINE Economics presentation',date:'2026-12-14',time:'08:00'},{id:uid(),title:'Econ presentation',date:'2026-12-16',time:'10:45'},{id:uid(),title:'DEADLINE Business Plan',date:'2026-12-18',time:'10:59'}],
-  budget:{limit:900,cats:[{name:'Food',limit:300},{name:'Going out',limit:150},{name:'Clothes',limit:100},{name:'Transport',limit:80},{name:'Other',limit:120}]},
-  expenses:[],income:[],bills:[],
+  goals:[],
   settings:{city:'Rotterdam',lat:51.92,lon:4.48,cur:'€',nightFrom:23,nightTo:7,ics:'',calFilter:'deadline|presentation'},v:0};
 }
 const blank=()=>sample();
-function demoMoney(st){const t=today(),d=new Date().getDate();const add=(n,a,c,no)=>{if(d-n>=1)st.expenses.push({id:uid(),amount:a,cat:c,note:no,date:addDays(t,-n)})};
-  add(0,14.5,'Food','lunch');add(1,62,'Going out','Friday');add(2,38,'Food','Albert Heijn');add(4,45,'Clothes','hoodie');add(5,12,'Transport','NS');add(6,71,'Food','groceries');add(8,25,'Going out','drinks');add(9,8,'Other','phone case');
-  st.income.push({id:uid(),amount:420,source:'Horeca',date:t});st.bills.push({id:uid(),name:'Spotify',amount:11,day:1},{id:uid(),name:'Phone',amount:20,day:Math.min(28,d+2)});st.settings.name='Vishesh';st.settings.onboarded=true;st.habits=[{id:uid(),name:'Gym',log:{[addDays(t,-1)]:1,[addDays(t,-2)]:1,[addDays(t,-3)]:1}},{id:uid(),name:'Dutch practice',log:{[t]:1,[addDays(t,-1)]:1}},{id:uid(),name:'Drink 2L water',log:{}}];return st}
+function demoData(st){const t=today();st.goals=[{id:uid(),who:'Vishesh',name:'Finish fashion show promo',target:1,now:0},{id:uid(),who:'Vishesh',name:'Gym 12 times this month',target:12,now:5}];st.settings.name='Vishesh';st.settings.onboarded=true;st.habits=[{id:uid(),name:'Gym',log:{[addDays(t,-1)]:1,[addDays(t,-2)]:1,[addDays(t,-3)]:1}},{id:uid(),name:'Dutch practice',log:{[t]:1,[addDays(t,-1)]:1}},{id:uid(),name:'Drink 2L water',log:{}}];return st}
 
 let S=null,lastSync=0;
 async function rpc(fn,args){
@@ -340,7 +334,7 @@ async function rpc(fn,args){
   const tx=await r.text();if(!r.ok)throw new Error(tx);if(!tx)return null;try{return JSON.parse(tx)}catch(e){return null}
 }
 async function load(){
-  if(DEMO){try{S=JSON.parse(localStorage.getItem('jai_demo8'))}catch(e){}S=S||demoMoney(sample());migrate();return}
+  if(DEMO){try{S=JSON.parse(localStorage.getItem('jai_demo8'))}catch(e){}S=S||demoData(sample());migrate();return}
   const d=await rpc('hq_get',{p_key:KEY});S=d&&d.todos?d:blank();migrate();lastSync=Date.now();
 }
 let saveT;
@@ -357,22 +351,20 @@ function migrate(){
   if(!S)return;
   if(!S.people)S.people=[S.settings.name||'Vishesh','Tarana'];
   const p0=S.people[0];
-  if(!S.budgets){S.budgets={};S.budgets[p0]=S.budget||{limit:900,cats:[]};}
-  S.people.forEach(p=>{if(!S.budgets[p])S.budgets[p]={limit:500,cats:JSON.parse(JSON.stringify(S.budgets[p0].cats)).map(c=>({name:c.name,limit:Math.round(c.limit*.6)}))}});
-  ['expenses','income','bills'].forEach(k=>(S[k]||[]).forEach(x=>{if(!x.who)x.who=p0}));
+  if(!S.goals)S.goals=[];
   if(S.habits){S.habits.forEach(h=>{if(!h.who)h.who=p0});
     S.people.slice(1).forEach(p=>{if(!S.habits.some(h=>h.who===p))S.habits.push({id:uid(),who:p,name:'Workout',log:{}},{id:uid(),who:p,name:'Read 10 pages',log:{}},{id:uid(),who:p,name:'Drink 2L water',log:{}})})}
   if(!WHO||S.people.indexOf(WHO)<0){let me=null;try{me=localStorage.getItem('jai_me')}catch(e){}WHO=S.people.indexOf(me)>=0?me:p0}
-  S.budget=S.budgets[WHO];
 }
-function setWho(p){WHO=p;S.budget=S.budgets[p];}
+function setWho(p){WHO=p}
+const goals=w=>S.goals.filter(g=>g.who===(w||WHO)),gDone=g=>g.now>=g.target;
+function addGoal(raw){const n=raw.trim();if(!n)return;const m=n.match(/\b(\d{1,3})\b/);S.goals.push({id:uid(),who:WHO,name:n,target:m&&+m[1]>1?+m[1]:1,now:0});save();return'Goal added: '+n}
+function stepGoal(g){g.now=gDone(g)?0:g.now+1;save();return gDone(g)?pick(LOL.goal):g.target>1?g.now+' of '+g.target:'Goal reopened'}
 const names=()=>P().join(' & ');
 /* ---------- humour ---------- */
 const pick=a=>a[Math.floor(Math.random()*a.length)];
 const LOL={
-  over:['Budget is cooked, chud. Step away from the Thuisbezorgd app.','Over budget. Your bank account is filing a complaint.','You spent more than you have. Bold strategy, chud.'],
-  ahead:['Spending a bit fast. Slow down, big spender.','At this pace your wallet won\'t see Christmas.'],
-  ok:['Budget is on track. Financially responsible king behaviour.','Money\'s fine. Somehow.','Budget on track. Who are you and what did you do with the chud?'],
+  goal:['Goal done. Built different.','Goal smashed. Respect, chud.','Told you. Next one.'],
   done:['Todo list is empty. Suspicious, but nice.','Nothing due. Go touch grass.'],
   late:['{n} overdue. Chud behaviour, fix it.','{n} thing(s) overdue. We don\'t talk about it.'],
   streak:['{n} day {h} streak. Built different.','{n} days of {h}. Don\'t fumble it now, chud.'],
@@ -380,22 +372,8 @@ const LOL={
   sign:['Let\'s get it.','Lock in.','No excuses today.','Main character energy only.','Stay hydrated, chuds.','Be nice to each other.']
 };
 /* ---------- fake-smart brain ---------- */
-function money(){
-  const n=new Date(),y=n.getFullYear(),m=n.getMonth(),dim=new Date(y,m+1,0).getDate(),day=n.getDate();
-  const pre=ymd(n).slice(0,7);
-  const ex=S.expenses.filter(e=>e.date.startsWith(pre)&&e.who===WHO);
-  const spent=ex.reduce((a,e)=>a+ +e.amount,0);
-  const inc=S.income.filter(e=>e.date.startsWith(pre)&&e.who===WHO).reduce((a,e)=>a+ +e.amount,0);
-  const billsLeft=S.bills.filter(b=>b.day>=day&&b.who===WHO).reduce((a,b)=>a+ +b.amount,0);
-  const limit=+S.budget.limit||0,left=limit-spent,daysLeft=dim-day+1;
-  const perDay=Math.max(0,(left-billsLeft)/daysLeft);
-  const pace=limit*day/dim;
-  const cats=S.budget.cats.map(c=>{const s=ex.filter(e=>e.cat===c.name).reduce((a,e)=>a+ +e.amount,0);return{...c,spent:s,pct:c.limit?s/c.limit:0}});
-  const soon=S.bills.filter(b=>b.day>=day&&b.day<=day+3&&b.who===WHO);
-  return{spent,inc,limit,left,perDay,pace,cats,soon,daysLeft,dim,day,billsLeft};
-}
 function brief(){
-  const t=today(),h=new Date().getHours(),c=S.settings.cur;
+  const t=today(),h=new Date().getHours();
   const open=S.todos.filter(x=>!x.done);
   const dueToday=open.filter(x=>x.due===t),late=open.filter(x=>x.due&&x.due<t);
   const evs=allEvents().filter(e=>e.date===t&&(!e.time||e.time>=pad(h)+':00')).sort((a,b)=>(a.time||'').localeCompare(b.time||''));
@@ -405,12 +383,9 @@ function brief(){
   if(dueToday.length)out.push(dueToday.length+' thing'+(dueToday.length>1?'s':'')+' due today.');
   else if(!late.length)out.push(open.length?open.length+' open task'+(open.length>1?'s':'')+', nothing due today.':pick(LOL.done));
   if(evs.length)out.push('Next up: '+evs[0].title+(evs[0].time?' at '+evs[0].time:'')+'.');
-  const M=money();
-  if(M.limit){if(M.left<0)out.push(pick(LOL.over));else if(M.spent>M.pace*1.15)out.push(pick(LOL.ahead));else out.push(pick(LOL.ok));}
-  const over=M.cats.filter(x=>x.pct>=1);if(over.length)out.push(over.map(x=>x.name).join(' and ')+' maxed out.');
-  if(M.soon.length)out.push(M.soon.map(b=>b.name+' ('+c+b.amount+')').join(', ')+' due soon.');
+  const go=goals().filter(g=>!gDone(g));if(go.length)out.push(go.length+' goal'+(go.length>1?'s':'')+' to go. Next: '+go[0].name+'.');
   if(h>=20){const miss=habits().filter(x=>!x.log[t]);if(miss.length)out.push(pick(LOL.skip).replace('{h}',miss[0].name));}
-  return{greet,lines:out.slice(0,4),perDay:M.perDay};
+  return{greet,lines:out.slice(0,4)};
 }
 /* ---------- quick add parser ---------- */
 function parseDate(w){
@@ -425,20 +400,7 @@ function parseDate(w){
 }
 function quickAdd(raw){
   let s=raw.trim();if(!s)return;
-  const em=s.match(/^[€$]?\s*(\d+(?:[.,]\d{1,2})?)\s*(.*)$/);
-  if(em&&!/^todo\b/i.test(s)){
-    const amt=parseFloat(em[1].replace(',','.'));let rest=em[2].split(/\s+/).filter(Boolean);
-    const incW=rest[0]&&/^(income|salary|paid|wage|loon)$/i.test(rest[0]);
-    if(incW){rest.shift();S.income.push({who:WHO,id:uid(),amount:amt,source:rest.join(' ')||'Income',date:today()});save();return'Income added: '+S.settings.cur+amt}
-    let cat='Other';
-    if(rest[0]){const f=S.budget.cats.find(c=>c.name.toLowerCase().startsWith(rest[0].toLowerCase())||c.name.toLowerCase().replace(/\s/g,'')===rest.slice(0,2).join('').toLowerCase());
-      if(f){cat=f.name;rest.shift();if(f.name.includes(' ')&&rest[0]&&f.name.toLowerCase().endsWith(rest[0].toLowerCase()))rest.shift()}
-      else{const guess={food:/(ah|albert|jumbo|lidl|lunch|dinner|eat|food|coffee|döner|pizza|uber ?eats|thuisbezorgd)/i,'going out':/(club|bar|drinks|party|tickets|beer|bier)/i,clothes:/(shirt|hoodie|shoes|jeans|zara|nike|clothes|jacket)/i,transport:/(ns|train|tram|ret|metro|bus|ov|uber|bolt|fuel|gas)/i};
-        for(const[k,re]of Object.entries(guess))if(re.test(rest.join(' '))){const f2=S.budget.cats.find(c=>c.name.toLowerCase()===k);if(f2){cat=f2.name;break}}}}
-    S.expenses.push({who:WHO,id:uid(),amount:amt,cat,note:rest.join(' '),date:today()});save();
-    const M=money(),c=S.budget.cats.find(x=>x.name===cat),cm=M.cats.find(x=>x.name===cat);
-    return S.settings.cur+amt+' on '+cat+(cm&&cm.limit?' · '+Math.round(cm.pct*100)+'% of '+cat+' used':'');
-  }
+  if(/^goal\s+/i.test(s))return addGoal(s.replace(/^goal\s+/i,''));
   s=s.replace(/^todo\s+/i,'');
   let words=s.split(/\s+/),date=null,time=null;
   words=words.filter(w=>{const tm=w.match(/^(\d{1,2})(?::|\.|h)(\d{2})$/)||w.match(/^(\d{1,2})(am|pm)$/i);
@@ -475,7 +437,7 @@ const IC={
  home:'<path d="M3 11 12 3l9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',
  cal:'<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/>',
  tasks:'<circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/>',
- money:'<rect x="2" y="6" width="20" height="13" rx="3"/><path d="M2 10h20M6 15h4"/>',
+ goals:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/>',
  set:'<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/>',
  music:'<path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/>',
  clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
@@ -490,7 +452,7 @@ const ico=(n,extra='')=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentCol
 const DESK=!window.Android&&window.matchMedia&&matchMedia('(pointer:fine)').matches;
 IC.laptop='<rect x="4" y="5" width="16" height="11" rx="2"/><path d="M2 19h20"/>';
 IC.edit='<path d="M4 20h4L19 9l-4-4L4 16z"/>';
-const NAV=[['home','Home'],['cal','Calendar'],['tasks','Tasks'],['money','Money'],['laptop','Laptop'],['set','Settings']].concat(DESK?[['edit','Manage']]:[]);
+const NAV=[['home','Home'],['cal','Calendar'],['tasks','Tasks'],['goals','Goals'],['laptop','Laptop'],['set','Settings']].concat(DESK?[['edit','Manage']]:[]);
 let cur='home',navOpen=false;
 const tvState={todos:[]};
 
@@ -524,7 +486,7 @@ function go(p,keepSide){cur=p;sideRender();tvRender();
 function topRender(){
   const n=new Date(),h=n.getHours(),name=names();
   $('#hello').innerHTML=esc((h<5?'Up late':h<12?'Good morning':h<18?'Good afternoon':'Good evening')+', '+name)+'<small>'+DAYN[n.getDay()]+' '+n.getDate()+' '+MON[n.getMonth()]+'</small>';
-  const qa=DESK?'<form id="dqa" style="display:flex;gap:.5vw"><input id="dqi" placeholder="12 lunch · gym tomorrow 18:00 · call mom fri" style="width:24vw;font:500 1vw Figtree,system-ui;padding:.7vw 1vw;border-radius:99px;border:1px solid rgba(255,255,255,.18);background:rgba(0,0,0,.35);color:#fff" autocomplete="off"></form>':'';
+  const qa=DESK?'<form id="dqa" style="display:flex;gap:.5vw"><input id="dqi" placeholder="gym tomorrow 18:00 · call mom fri · goal read 5 books" style="width:24vw;font:500 1vw Figtree,system-ui;padding:.7vw 1vw;border-radius:99px;border:1px solid rgba(255,255,255,.18);background:rgba(0,0,0,.35);color:#fff" autocomplete="off"></form>':'';
   const keep=document.getElementById('dqi');const kv=keep?keep.value:'';const kf=keep&&document.activeElement===keep;
   $('#chips').innerHTML=qa+(SP.track&&SP.playing&&cur!=='home'?'<div class="chip glass"><div class="eq"><i></i><i></i><i></i></div>'+esc(SP.track.name)+'</div>':'')+
    '<div class="chip glass" id="wxc">'+ico(WXI.ic||'cloud')+(WXI.t!=null?WXI.t+'°':'--')+'<span style="color:var(--t2);font-weight:500">'+esc(WXI.d||S.settings.city||'')+'</span></div><div id="clk">'+pad(h)+':'+pad(n.getMinutes())+'</div>';
@@ -537,27 +499,6 @@ function countdown(){
 }
 const fmtLeft=ms=>{const d=Math.floor(ms/864e5),h=Math.floor(ms%864e5/36e5);return d>=1?[d,d===1?'day':'days',h+'h']:[h,h===1?'hour':'hours',Math.floor(ms%36e5/6e4)+'m']};
 
-function lineChart(M){
-  const n=new Date(),pre=ymd(n).slice(0,7),dim=M.dim,pts=[];let c=0;
-  for(let d=1;d<=M.day;d++){const ds=pre+'-'+pad(d);c+=S.expenses.filter(e=>e.date===ds&&e.who===WHO).reduce((a,e)=>a+ +e.amount,0);pts.push(c)}
-  const W=1000,H=300,max=Math.max(M.limit,c)*1.08||1,x=d=>(d-1)/(dim-1)*W,y=v=>H-v/max*H;
-  const path=pts.map((v,i)=>(i?'L':'M')+x(i+1).toFixed(1)+','+y(v).toFixed(1)).join('');
-  const area=path+'L'+x(pts.length).toFixed(1)+','+H+'L0,'+H+'Z';
-  const over=c>M.pace;const col=over?'#ff2a1f':'#f2efe8';
-  return'<svg class="ch" viewBox="0 0 '+W+' '+(H+30)+'" preserveAspectRatio="none"><defs><linearGradient id="ar" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="'+col+'" stop-opacity=".45"/><stop offset="1" stop-color="'+col+'" stop-opacity="0"/></linearGradient></defs>'+
-   '<line x1="0" y1="'+y(M.limit)+'" x2="'+W+'" y2="'+y(M.limit)+'" stroke="rgba(255,255,255,.35)" stroke-dasharray="6 8" vector-effect="non-scaling-stroke"/>'+
-   '<line x1="0" y1="'+H+'" x2="'+W+'" y2="'+y(M.limit)+'" stroke="rgba(255,255,255,.25)" stroke-width="2" vector-effect="non-scaling-stroke"/>'+
-   (pts.length?'<path d="'+area+'" fill="url(#ar)"/><path d="'+path+'" fill="none" stroke="'+col+'" stroke-width="4" stroke-linejoin="round" vector-effect="non-scaling-stroke" class="draw"/><circle cx="'+x(pts.length)+'" cy="'+y(c)+'" r="7" fill="#fff"/>':'')+
-   '</svg><div style="display:flex;justify-content:space-between;font-size:.85vw;color:var(--t3)"><span>1 '+MON[n.getMonth()].slice(0,3)+'</span><span>dashed = limit '+S.settings.cur+M.limit+'</span><span>'+dim+' '+MON[n.getMonth()].slice(0,3)+'</span></div>';
-}
-const CATC=['#ff2a1f','#f2efe8','#9a968e','#c9c4ba','#7a1410','#5d5a55','#3a3a3a'];
-function donut(M){
-  const tot=M.cats.reduce((a,x)=>a+x.spent,0);let a0=-Math.PI/2,seg='';
-  if(tot)M.cats.forEach((x,i)=>{if(!x.spent)return;const a1=a0+x.spent/tot*Math.PI*2,lg=a1-a0>Math.PI?1:0,r=80;
-    seg+='<path d="M'+(100+r*Math.cos(a0))+','+(100+r*Math.sin(a0))+'A'+r+','+r+' 0 '+lg+' 1 '+(100+r*Math.cos(a1-.02))+','+(100+r*Math.sin(a1-.02))+'" stroke="'+CATC[i%7]+'" stroke-width="26" fill="none" stroke-linecap="round"/>';a0=a1});
-  else seg='<circle cx="100" cy="100" r="80" stroke="rgba(255,255,255,.12)" stroke-width="26" fill="none"/>';
-  return'<svg viewBox="0 0 200 200" style="width:9vw;height:9vw;flex:none">'+seg+'<text x="100" y="98" text-anchor="middle" fill="#fff" font-size="30" font-weight="800">'+S.settings.cur+tot.toFixed(0)+'</text><text x="100" y="124" text-anchor="middle" fill="rgba(255,255,255,.55)" font-size="15">this month</text></svg>';
-}
 function npCard(){
   if(!S.settings.spotify||!S.settings.spotify.refresh)return'<div class="card glass" data-f><h3>'+ico('music')+'Now playing</h3><div class="np"><div class="art">'+ico('music')+'</div><div><div class="tt">Spotify not connected</div><div class="ar">Connect it in Settings on your phone</div></div></div></div>';
   if(!SP.track)return'<div class="card glass" data-f><h3>'+ico('music')+'Now playing</h3><div class="np"><div class="art">'+ico('music')+'</div><div><div class="tt">Nothing playing</div><div class="ar">Play something on Spotify</div></div></div></div>';
@@ -567,7 +508,7 @@ function liTodo(x,t){return'<div class="li'+(x.done?' done':'')+(x.due&&x.due<t&
 function evRow(e){const d=new Date(e.date+'T12:00');return'<div class="ev"><div class="d"><b>'+d.getDate()+'</b><i>'+DAYN[d.getDay()].slice(0,3)+'</i></div><div>'+esc(e.title)+'<small>'+(e.time||'All day')+(e.date===today()?' · today':'')+'</small></div></div>'}
 
 function tvRender(){
-  const t=today(),c=S.settings.cur,p=$('#page'),M=money();topRender();
+  const t=today(),p=$('#page');topRender();
   const openTodos=S.todos.filter(x=>!x.done).sort((a,b)=>(a.due||'9').localeCompare(b.due||'9'));
   let h='';
   if(cur==='home'){
@@ -575,13 +516,14 @@ function tvRender(){
     const first=cd[0];let cdh='<div class="empty">No deadlines coming up.</div>';
     if(first){const L=fmtLeft(first.at-Date.now());cdh='<div class="n">'+L[0]+'<span>'+L[1]+' '+L[2]+'</span></div><div class="t">'+esc(first.title.replace(/^deadline\s*/i,''))+'</div><div class="s">'+esc(nice(first.date))+(first.time?' at '+first.time:'')+'</div><div class="more">'+cd.slice(1,2).map(e=>{const l=fmtLeft(e.at-Date.now());return'<div>'+esc(e.title.replace(/^deadline\s*/i,''))+'<b>'+l[0]+' '+l[1]+'</b></div>'}).join('')+'</div>'}
     h='<div class="pg home">'+
-     '<div class="card glass hero" data-f><h3 style="color:#fff">'+ico('spark')+'Jeremiah\'s briefing</h3>'+B.lines.slice(0,3).map(l=>'<p>'+esc(l)+'</p>').join('')+'<div style="margin-top:auto;display:flex;gap:2.4vw">'+P().map(p=>{const k=WHO;setWho(p);const m=money();setWho(k);return'<div class="amt" style="margin:0;font-size:3.4vw">'+c+Math.max(0,m.perDay).toFixed(0)+'<small>'+esc(p)+' per day</small></div>'}).join('')+'</div></div>'+
+     '<div class="apps">'+APPS.filter(a=>!DESK||a[3]).map(a=>'<div class="app" data-f data-app="'+APPS.indexOf(a)+'" style="--c:'+a[1]+'"><span>'+esc(a[0])+'</span><i>'+(DESK?'click to open':'OK to open')+'</i></div>').join('')+'</div>'+
+     '<div class="card glass hero" data-f data-to="goals"><h3 style="color:#fff">'+ico('spark')+'Jeremiah\'s briefing</h3>'+B.lines.slice(0,3).map(l=>'<p>'+esc(l)+'</p>').join('')+'<div style="margin-top:auto;display:flex;gap:2.4vw">'+P().filter(p=>goals(p).length).map(p=>'<div class="amt" style="margin:0;font-size:3.4vw">'+goals(p).filter(gDone).length+'/'+goals(p).length+'<small>'+esc(p)+' goals</small></div>').join('')+'</div></div>'+
      '<div class="card glass cd" data-f data-to="cal"><h3>'+ico('flag')+'Next deadline</h3>'+cdh+'</div>'+
      '<div class="card glass" data-f data-to="cal"><h3>'+ico('cal')+'Up next</h3>'+(ev.length?ev.map(evRow).join(''):'<div class="empty">Nothing planned.</div>')+'</div>'+
      '<div class="card glass hbs"><h3>'+ico('spark')+'Habits today</h3><div style="display:grid;grid-template-columns:1fr 1fr;gap:.8vw;min-height:0">'+P().map(p=>'<div><div style="font-size:.95vw;color:var(--t2);margin:0 0 .3vw .9vw">'+esc(p)+' · '+habits(p).filter(x=>x.log[t]).length+'/'+habits(p).length+'</div>'+habits(p).slice(0,3).map(hbRow).join('')+'</div>').join('')+'</div></div>'+
      npCard()+
      '<div class="card glass"><h3>'+ico('tasks')+'Tasks · '+openTodos.length+' open</h3>'+(openTodos.length?openTodos.slice(0,3).map(x=>liTodo(x,t)).join(''):'<div class="empty">All clear.</div>')+'</div>'+
-     '<div class="apps">'+APPS.filter(a=>!DESK||a[3]).map(a=>'<div class="app" data-f data-app="'+APPS.indexOf(a)+'" style="--c:'+a[1]+'"><span>'+esc(a[0])+'</span><i>'+(DESK?'click to open':'OK to open')+'</i></div>').join('')+'</div></div>';
+     '</div>';
   }else if(cur==='cal'){
     h='<div class="pg cal">';for(let i=0;i<7;i++){const d=addDays(t,i),dd=new Date(d+'T12:00'),ev=allEvents().filter(e=>e.date===d),td=S.todos.filter(x=>x.due===d&&!x.done);
       const w=(WXI.week||{})[d];h+='<div class="card glass day'+(i===0?' now':'')+'" data-f><h4>'+(i===0?'Today':DAYN[dd.getDay()].slice(0,3))+'<span>'+dd.getDate()+'</span></h4>'+(w?'<div class="wx7">'+ico(w.ic)+w.hi+'° / '+w.lo+'°'+(w.p>=40?' · '+w.p+'%':'')+'</div>':'')+ev.map(e=>'<div class="e">'+esc(e.title)+'<small>'+(e.time||'All day')+'</small></div>').join('')+td.map(x=>'<div class="e" style="border-color:#a78bfa">'+esc(x.text)+'<small>task</small></div>').join('')+(!ev.length&&!td.length?'<div class="empty">Free</div>':'')+'</div>'}
@@ -589,14 +531,8 @@ function tvRender(){
   }else if(cur==='tasks'){
     const done=S.todos.filter(x=>x.done).slice(-8);
     h='<div class="pg tasks"><div class="card glass"><h3>'+ico('tasks')+'Open · '+openTodos.length+'</h3>'+(openTodos.length?openTodos.map(x=>liTodo(x,t)).join(''):'<div class="empty">Nothing left. Go outside.</div>')+'</div><div class="card glass"><h3>'+ico('spark')+'Done recently</h3>'+(done.length?done.map(x=>liTodo(x,t)).join(''):'<div class="empty">Tick something off with OK.</div>')+'</div></div>';
-  }else if(cur==='money'){
-    const sw='<div style="grid-column:span 2;display:flex;gap:.8vw;align-items:center"><span style="color:var(--t2);font-size:1.1vw;margin-right:.4vw">Budget for</span>'+P().map(p=>'<div class="chip glass" data-f data-who="'+esc(p)+'" style="'+(p===WHO?'background:#fff;color:#000':'')+'">'+esc(p)+'</div>').join('')+'</div>';
-    h='<div class="pg money">'+sw+'<div class="kp">'+
-      [['Spent',c+M.spent.toFixed(0),'of '+c+M.limit],['Left',c+M.left.toFixed(0),M.daysLeft+' days to go'],['Per day',c+M.perDay.toFixed(0),'safe to spend'],['Income',c+M.inc.toFixed(0),'this month']].map((k,i)=>'<div class="card glass" data-f><span>'+k[0]+'</span><b'+(i===1&&M.left<0?' style="color:#ff8a65"':'')+'>'+k[1]+'</b><span>'+k[2]+'</span></div>').join('')+'</div>'+
-      '<div class="card glass" style="grid-row:span 2" data-f><h3>'+ico('chart')+'This month vs your limit</h3>'+lineChart(M)+'</div>'+
-      '<div class="card glass" data-f><h3>By category</h3><div style="display:flex;gap:1.4vw;align-items:center">'+donut(M)+'<div style="display:grid;gap:.6vw;flex:1">'+M.cats.map((x,i)=>'<div class="cat"><div><span style="color:#fff"><i style="display:inline-block;width:.7vw;height:.7vw;border-radius:50%;background:'+CATC[i%7]+';margin-right:.5vw"></i>'+esc(x.name)+'</span><span>'+c+x.spent.toFixed(0)+' / '+c+x.limit+'</span></div><div class="track"><i style="width:'+Math.min(100,x.pct*100)+'%;background:'+(x.pct>=1?'#ff6a3d':x.pct>=.8?'#fbbf24':CATC[i%7])+'"></i></div></div>').join('')+'</div></div></div>'+
-      '<div class="card glass"><h3>Quick log · press OK</h3><div class="pre">'+PRESETS.map((p,i)=>'<div data-f data-pre="'+i+'">'+esc(p[0])+'<b>'+c+p[1]+'</b></div>').join('')+'</div></div>'+
-      '<div class="card glass" data-f style="display:none"><h3>Bills</h3>'+(S.bills.length?S.bills.slice().sort((a,b)=>a.day-b.day).map(b=>'<div class="li'+(b.day<M.day?' done':'')+'">'+esc(b.name)+'<small>'+c+b.amount+' · day '+b.day+'</small></div>').join(''):'<div class="empty">No recurring bills yet. Add them on your phone.</div>')+'</div></div>';
+  }else if(cur==='goals'){
+    h='<div class="pg goals">'+P().map(p=>{const g=goals(p).slice().sort((a,b)=>gDone(a)-gDone(b));return'<div class="card glass"><h3>'+esc(p)+' · '+g.filter(gDone).length+' of '+g.length+' done</h3>'+(g.length?g.slice(0,7).map(x=>'<div class="gl'+(gDone(x)?' done':'')+'" data-f data-goal="'+esc(x.id)+'"><div><span>'+esc(x.name)+'</span><small>'+(gDone(x)?'done':x.now+' / '+x.target)+'</small></div><div class="track"><i style="width:'+Math.min(100,x.now/x.target*100)+'%"></i></div></div>').join(''):'<div class="empty">No goals yet. Add them on your phone.</div>')+'</div>'}).join('')+'</div>';
   }else if(cur==='laptop'){
     const L=S.laptop||(S.laptop={projects:[{id:uid(),name:'FLS interview video',status:'Editing',link:''},{id:uid(),name:'Printen Rotterdam',status:'Running',link:''},{id:uid(),name:'Business Plan',status:'Due 18 Dec',link:''}],notes:'',focus:{}});
     const fm=Math.round((L.focus[t]||0)),wk=[0,1,2,3,4,5,6].reduce((a,i)=>a+(L.focus[addDays(t,-i)]||0),0);
@@ -614,7 +550,7 @@ function tvRender(){
        '<div class="row2"><b>Apple Calendar</b><span class="'+(s.ics?'ok':'no')+'">'+(s.ics?'Syncing '+CAL.length+' events':'Not linked')+'</span></div>'+
        '<div class="row2"><b>Spotify</b><span class="'+(s.spotify&&s.spotify.refresh?'ok':'no')+'">'+(s.spotify&&s.spotify.refresh?'Connected':'Not connected')+'</span></div>'+
        '<div class="row2"><b>Weather</b><span class="ok">'+esc(s.city)+'</span></div></div>'+
-     '<div class="card glass"><h3>Display</h3><div class="row2"><b>Name</b><span>'+esc(s.name||'')+'</span></div><div class="row2"><b>Night mode</b><span>'+s.nightFrom+':00 to '+s.nightTo+':00</span></div><div class="row2"><b>Monthly budget</b><span>'+c+S.budget.limit+'</span></div>'+
+     '<div class="card glass"><h3>Display</h3><div class="row2"><b>Name</b><span>'+esc(s.name||'')+'</span></div><div class="row2"><b>Night mode</b><span>'+s.nightFrom+':00 to '+s.nightTo+':00</span></div>'+
        '<div class="btn2" data-f id="redo">Run setup again</div><div class="btn2" data-f id="replay" style="background:rgba(255,255,255,.14);color:#fff">Replay intro</div></div></div>';
   }
   p.innerHTML=h;tvState.todos=S.todos;
@@ -628,10 +564,9 @@ function tvRender(){
     $('#fgo').onclick=()=>{if(FOC.end){focStop(true)}else{FOC.end=Date.now()+FOC.len*60000;FOC.start=Date.now();focTick()}tvRender()};
     $('#flen').onclick=()=>{if(FOC.end)return;FOC.len=FOC.len===25?50:FOC.len===50?15:25;tvRender()};
   }
-  p.querySelectorAll('[data-who]').forEach(e=>e.onclick=()=>{setWho(e.dataset.who);const w=e.dataset.who;tvRender();setF(document.querySelector('[data-who="'+w+'"]'))});
+  p.querySelectorAll('[data-goal]').forEach(e=>e.onclick=()=>{const g=S.goals.find(x=>x.id===e.dataset.goal);if(!g)return;toast2(stepGoal(g));const id=g.id;tvRender();setF(document.querySelector('[data-goal="'+id+'"]'))});
   p.querySelectorAll('[data-app]').forEach(e=>e.onclick=()=>launch(+e.dataset.app));
   p.querySelectorAll('[data-sp]').forEach(e=>e.onclick=()=>spCtl(e.dataset.sp));
-  p.querySelectorAll('[data-pre]').forEach(e=>e.onclick=()=>{const pr=PRESETS[+e.dataset.pre];const x={who:WHO,id:uid(),amount:pr[1],cat:pr[2],note:pr[0],date:today()};S.expenses.push(x);undoX=x.id;save();const k=e.dataset.pre;tvRender();setF(document.querySelector('[data-pre="'+k+'"]'));toast2(S.settings.cur+pr[1]+' '+pr[0]+' logged. Back to undo')});
   const r=$('#redo');if(r)r.onclick=()=>onboard(true);const rp=$('#replay');if(rp)rp.onclick=()=>intro();
 }
 
@@ -654,8 +589,6 @@ function launch(i){const a=APPS[i];
   if(DESK&&a[3]){window.open(a[3],'_blank');return}
   if(window.fully&&fully.startApplication){for(const p of a[2]){try{fully.startApplication(p);return}catch(e){}}}
   toast2('Open Jeremiah in Fully Kiosk to launch '+a[0]);}
-const PRESETS=[['Lunch',10,'Food'],['Coffee',4,'Food'],['Groceries',25,'Food'],['Drinks',15,'Going out'],['Train',6,'Transport'],['Snack',3,'Food']];
-let undoX=null;
 /* ---- weather chip ---- */
 const WXI={};
 async function weather(){
@@ -689,18 +622,17 @@ async function spotify(){
 
 /* ---- intro ---- */
 function intro(){
-  const B=brief(),h=new Date().getHours(),name=names(),cd=countdown(),M=money(),hb=habits();
+  const B=brief(),h=new Date().getHours(),name=names(),cd=countdown(),hb=habits();
   const g=(h<5?'Up late':h<12?'Good morning':h<18?'Good afternoon':'Good evening')+', '+name+'.';
   const lines=[];
   if(WXI.t!=null)lines.push('It\'s '+WXI.t+' degrees and '+(WXI.d||'').split(' · ')[0].toLowerCase()+' in '+(S.settings.city||'town')+'.');
   if(cd[0]){const L=fmtLeft(cd[0].at-Date.now());lines.push(cd[0].title.replace(/^deadline\s*/i,'')+' is due in '+L[0]+' '+L[1]+'.')}
   const open=S.todos.filter(x=>!x.done).length;if(open)lines.push(open+' task'+(open>1?'s':'')+' open.');
   const best=hb.map(x=>[x,streak(x)]).sort((a,b)=>b[1]-a[1])[0];{const allb=habitsAll().map(x=>[x,streak(x)]).sort((a,b)=>b[1]-a[1])[0];if(allb&&allb[1]>1)lines.push(allb[0].who+' is on a '+allb[1]+' day '+allb[0].name.toLowerCase()+' streak. Built different.')}
-  P().forEach(p=>{setWho(p);const m=money();if(m.limit)lines.push(p+(m.left<0?' is over budget. Chud.':' can spend about '+Math.round(m.perDay)+' euros a day.'))});setWho(P()[0]);
   lines.push(pick(LOL.sign));
   const el=$('#intro');el.classList.remove('hide','out');el.innerHTML=el.innerHTML;$('#logoBig').innerHTML=LOGO;
   $('#introP').textContent=g;$('#introS').textContent=lines[0]||'';
-  $('#introB').innerHTML=[[cd[0]?fmtLeft(cd[0].at-Date.now()).slice(0,2).join(' '):'Clear','next deadline'],[S.settings.cur+Math.round(M.perDay),'per day'],[hb.filter(x=>x.log[today()]).length+'/'+hb.length,'habits today']].map(x=>'<div class="glass">'+esc(x[0])+'<small>'+esc(x[1])+'</small></div>').join('');
+  $('#introB').innerHTML=[[cd[0]?fmtLeft(cd[0].at-Date.now()).slice(0,2).join(' '):'Clear','next deadline'],[goals().filter(gDone).length+'/'+goals().length,'goals'],[hb.filter(x=>x.log[today()]).length+'/'+hb.length,'habits today']].map(x=>'<div class="glass">'+esc(x[0])+'<small>'+esc(x[1])+'</small></div>').join('');
   
   const end=()=>{el.classList.add('out');setTimeout(()=>el.classList.add('hide'),1000);removeEventListener('keydown',end,true);try{window.Android&&Android.stop&&0}catch(e){}};
   setTimeout(end,9000);setTimeout(()=>addEventListener('keydown',end,true),300);
@@ -709,23 +641,22 @@ function intro(){
 /* ---- onboarding ---- */
 function onboard(again){
   const steps=[
-   {t:'Hey, I\'m Jeremiah.',p:'Your planner, tasks and money on the big screen. Let\'s set you up. Takes 30 seconds.',btn:'Let\'s go'},
+   {t:'Hey, I\'m Jeremiah.',p:'Your apps, planner and goals on the big screen. Let\'s set you up. Takes 30 seconds.',btn:'Let\'s go'},
    {t:'What should I call you?',p:'I\'ll greet you with this.',k:'name',ph:'Your name'},
    {t:'Where do you live?',p:'For the weather.',k:'city',ph:'City'},
-   {t:'Monthly budget?',p:'What you want to spend per month, excluding rent. You can change this later.',k:'limit',ph:'900',num:1},
-   {t:'You\'re all set.',p:'Add tasks and expenses from your phone, they show up here. Use the arrows and OK on your remote to move around.',btn:'Open Jeremiah'}];
+   {t:'You\'re all set.',p:'Add tasks and goals from your phone, they show up here. Use the arrows and OK on your remote to move around.',btn:'Open Jeremiah'}];
   let i=0;const box=$('#onbBox'),el=$('#onb');el.classList.remove('hide','out');
   const show=()=>{const s=steps[i];
     box.style.animation='none';box.offsetHeight;box.style.animation='';
-    box.innerHTML=(i===0||i===4?'<svg viewBox="0 0 64 64" style="width:7vw;height:7vw">'+LOGO+'</svg>':'')+'<h2>'+esc(s.t)+'</h2><p>'+esc(s.p)+'</p>'+
-      (s.k?'<input id="oi" '+(s.num?'type="number" inputmode="numeric"':'')+' placeholder="'+esc(s.ph)+'" value="'+esc(s.k==='limit'?(again?S.budget.limit:''):(S.settings[s.k]&&again?S.settings[s.k]:''))+'">':'')+
+    box.innerHTML=(i===0||i===steps.length-1?'<svg viewBox="0 0 64 64" style="width:7vw;height:7vw">'+LOGO+'</svg>':'')+'<h2>'+esc(s.t)+'</h2><p>'+esc(s.p)+'</p>'+
+      (s.k?'<input id="oi" '+(s.num?'type="number" inputmode="numeric"':'')+' placeholder="'+esc(s.ph)+'" value="'+esc(S.settings[s.k]&&again?S.settings[s.k]:'')+'">':'')+
       '<div class="btn2" data-f id="onext">'+(s.btn||'Next')+'</div><div class="dots">'+steps.map((_,j)=>'<i class="'+(j===i?'on':'')+'"></i>').join('')+'</div>';
     const inp=$('#oi');if(inp){inp.focus();inp.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();e.stopPropagation();next()}else if(e.key==='ArrowDown'){e.stopPropagation();inp.blur();setF($('#onext'))}}}else setF($('#onext'));
     $('#onext').onclick=next;};
   const next=async()=>{const s=steps[i],inp=$('#oi');
     if(s.k){const v=inp.value.trim();if(!v){inp.focus();return}
-      if(s.k==='limit')S.budget.limit=+v;else S.settings[s.k]=v;
-      if(s.k==='name'){const old=P()[0];if(old!==v){S.people=[v].concat(P().slice(1));if(S.budgets&&S.budgets[old]){S.budgets[v]=S.budgets[old];delete S.budgets[old]}['expenses','income','bills','habits'].forEach(k=>(S[k]||[]).forEach(x=>{if(x.who===old)x.who=v}));WHO=v;S.budget=S.budgets[v]}}
+      S.settings[s.k]=v;
+      if(s.k==='name'){const old=P()[0];if(old!==v){S.people=[v].concat(P().slice(1));['goals','habits'].forEach(k=>(S[k]||[]).forEach(x=>{if(x.who===old)x.who=v}));WHO=v}}
       if(s.k==='city'){try{const r=await fetch('https://geocoding-api.open-meteo.com/v1/search?count=1&name='+encodeURIComponent(v));const j=await r.json();if(j.results&&j.results[0]){S.settings.lat=j.results[0].latitude;S.settings.lon=j.results[0].longitude}}catch(e){}}}
     i++;if(i<steps.length)show();else{S.settings.onboarded=true;save();el.classList.add('out');setTimeout(()=>el.classList.add('hide'),1000);weather();go('home');intro()}};
   show();
@@ -753,22 +684,22 @@ function startTV(){
     if(map[k]){e.preventDefault();if(!$('#onb').classList.contains('hide')){if(k==='ArrowUp'&&$('#oi'))$('#oi').focus();return}move(map[k]);
       if(fEl&&fEl.closest('#side')&&fEl.dataset.go&&fEl.dataset.go!==cur&&(k==='ArrowUp'||k==='ArrowDown')){cur=fEl.dataset.go;const keep=fEl.dataset.go;sideRender();tvRender();setF($('#side [data-go="'+keep+'"]'))}}
     else if(k==='Enter'||k===' '){e.preventDefault();if(fEl)fEl.click()}
-    else if(k==='Escape'||k==='Backspace'||k==='GoBack'||k==='BrowserBack'){e.preventDefault();if(undoX&&$('#toast2').classList.contains('on')){S.expenses=S.expenses.filter(x=>x.id!==undoX);undoX=null;save();tvRender();toast2('Undone');return}setF($('#side [data-go="'+cur+'"]'))}
+    else if(k==='Escape'||k==='Backspace'||k==='GoBack'||k==='BrowserBack'){e.preventDefault();setF($('#side [data-go="'+cur+'"]'))}
   });
 }
 
 /* =================== PHONE VIEW =================== */
 let tab='today';
 function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove('on'),2200)}
-function item(x,kind,label,sub){return'<div class="it'+(x.done?' done':'')+'" data-id="'+esc(x.id)+'" data-k="'+kind+'">'+(kind==='todos'?'<button class="b" aria-label="Done"></button>':'')+'<span>'+esc(label)+'</span><small>'+esc(sub||'')+'</small><button class="x" aria-label="Delete">×</button></div>'}
+function item(x,kind,label,sub){return'<div class="it'+(x.done?' done':'')+'" data-id="'+esc(x.id)+'" data-k="'+kind+'">'+(kind==='todos'||kind==='goals'?'<button class="b" aria-label="Done"></button>':'')+'<span>'+esc(label)+'</span><small>'+esc(sub||'')+'</small><button class="x" aria-label="Delete">×</button></div>'}
 function phRender(){
-  const t=today(),c=S.settings.cur,b=$('#pbody');
+  const t=today(),b=$('#pbody');
   document.querySelectorAll('#ptabs button').forEach(x=>x.classList.toggle('on',x.dataset.t===tab));
   if(tab==='today'){
     const B=brief();
     const td=S.todos.slice().sort((a,b)=>a.done-b.done||(a.due||'9').localeCompare(b.due||'9'));
     const cdn=countdown()[0],L=cdn?fmtLeft(cdn.at-Date.now()):null;
-    b.innerHTML='<div id="brief2"><div>Hey '+esc(WHO)+'. '+B.lines.map(esc).join(' ')+'</div><div class="big">'+c+B.perDay.toFixed(0)+'</div>safe to spend per day</div>'+
+    b.innerHTML='<div id="brief2"><div>Hey '+esc(WHO)+'. '+B.lines.map(esc).join(' ')+'</div><div class="big">'+goals().filter(gDone).length+'/'+goals().length+'</div>goals done</div>'+
       (!DEMO&&!pushOn()?'<button class="btn" id="pushBtn" style="width:100%;margin-bottom:12px;background:#fff;color:#000">Turn on notifications</button>':'')+
       '<div class="row3"><div class="mini"><span>Next deadline</span><b>'+(L?L[0]+' '+L[1]:'None')+'</b><span>'+(cdn?esc(cdn.title.replace(/^deadline\s*/i,'')):'All clear')+'</span></div><div class="mini"><span>Habits today</span><b>'+habits().filter(x=>x.log[t]).length+'/'+habits().length+'</b><span>tap below to tick</span></div></div>'+
       '<div class="sec"><h2>Habits</h2>'+habits().map(h=>{const on=!!h.log[t],st=streak(h);return'<button class="hbp'+(on?' on':'')+'" data-hbp="'+esc(h.id)+'"><span class="ck">'+(on?'✓':'')+'</span>'+esc(h.name)+'<small>'+(st?st+'D':'')+'</small></button>'}).join('')+'</div>'+
@@ -778,25 +709,13 @@ function phRender(){
     b.innerHTML='<div class="sec"><h2>New event</h2><form class="form" id="fe"><input name="title" placeholder="What" required><input name="date" type="date" value="'+t+'" required><input name="time" type="time"><button class="btn">Add event</button></form>'+
       '<h2>Upcoming</h2>'+(ev.length?ev.map(e=>e.cal?'<div class="it"><span>'+esc(e.title)+'</span><small>'+esc(nice(e.date))+' '+(e.time||'')+' · calendar</small></div>':item(e,'events',e.title,nice(e.date)+' '+(e.time||''))).join(''):'<p class="empty">Nothing planned.</p>')+'</div>';
     $('#fe').onsubmit=ev2=>{ev2.preventDefault();const f=new FormData(ev2.target);S.events.push({id:uid(),title:f.get('title'),date:f.get('date'),time:f.get('time')});save();phRender();toast('Event added')};
-  }else if(tab==='money'){
-    const M=money();
-    b.innerHTML='<div id="brief2"><div class="big">'+c+M.left.toFixed(0)+'</div>left of '+c+M.limit+' this month · '+c+M.perDay.toFixed(0)+'/day</div>'+
-      '<div class="sec"><h2>Add expense</h2><form class="form" id="fx"><input name="amount" type="number" step="0.01" inputmode="decimal" placeholder="Amount" required><select name="cat">'+S.budget.cats.map(x=>'<option>'+esc(x.name)+'</option>').join('')+'</select><input name="note" placeholder="Note"><button class="btn">Add</button></form>'+
-      '<h2>Categories</h2>'+M.cats.map(x=>'<div class="it"><span>'+esc(x.name)+'</span><small>'+c+x.spent.toFixed(0)+' / '+c+x.limit+' · '+Math.round(x.pct*100)+'%</small></div>').join('')+
-      '<h2>Expenses this month</h2>'+S.expenses.filter(e=>e.date.startsWith(t.slice(0,7))).sort((a,b)=>b.date.localeCompare(a.date)).map(e=>item(e,'expenses',c+(+e.amount).toFixed(2)+' '+(e.note||''),e.cat+' · '+nice(e.date))).join('')+
-      '<h2>Income</h2><form class="form" id="fi"><input name="amount" type="number" step="0.01" inputmode="decimal" placeholder="Amount" required><input name="source" placeholder="From (horeca, Printen...)"><button class="btn">Add income</button></form>'+
-      S.income.slice().sort((a,b)=>b.date.localeCompare(a.date)).slice(0,10).map(e=>item(e,'income',c+e.amount+' '+(e.source||''),nice(e.date))).join('')+
-      '<h2>Recurring bills</h2><form class="form" id="fb"><input name="name" placeholder="Rent, Spotify..." required><input name="amount" type="number" step="0.01" placeholder="Amount" required><input name="day" type="number" min="1" max="31" placeholder="Day of month" required><button class="btn">Add bill</button></form>'+
-      S.bills.slice().sort((a,b)=>a.day-b.day).map(x=>item(x,'bills',x.name,c+x.amount+' · day '+x.day)).join('')+'</div>';
-    $('#fx').onsubmit=e=>{e.preventDefault();const f=new FormData(e.target);S.expenses.push({who:WHO,id:uid(),amount:+f.get('amount'),cat:f.get('cat'),note:f.get('note'),date:t});save();phRender();toast('Expense added')};
-    $('#fi').onsubmit=e=>{e.preventDefault();const f=new FormData(e.target);S.income.push({who:WHO,id:uid(),amount:+f.get('amount'),source:f.get('source'),date:t});save();phRender();toast('Income added')};
-    $('#fb').onsubmit=e=>{e.preventDefault();const f=new FormData(e.target);S.bills.push({who:WHO,id:uid(),name:f.get('name'),amount:+f.get('amount'),day:+f.get('day')});save();phRender();toast('Bill added')};
+  }else if(tab==='goals'){
+    b.innerHTML='<div class="sec"><h2>New goal</h2><form class="form" id="fg"><input name="name" placeholder="Read 5 books" required><input name="target" type="number" min="1" max="999" placeholder="How many times (optional)"><button class="btn">Add goal</button></form>'+
+      P().slice().sort((a,b)=>(b===WHO)-(a===WHO)).map(p=>'<h2>'+esc(p)+'</h2>'+(goals(p).length?goals(p).map(g=>item({id:g.id,done:gDone(g)},'goals',g.name,g.target>1?g.now+' / '+g.target:'')).join(''):'<p class="empty">No goals yet.</p>')).join('')+'</div>';
+    $('#fg').onsubmit=e=>{e.preventDefault();const f=new FormData(e.target),n=String(f.get('name')).trim();if(!n)return;addGoal(n);const tg=+f.get('target');if(tg)S.goals[S.goals.length-1].target=tg;phRender();toast('Goal added')};
   }else{
     const s=S.settings;
-    b.innerHTML='<div class="sec"><h2>'+esc(WHO)+'\'s budget</h2><form id="fs">'+
-      '<label class="f">Monthly limit ('+esc(s.cur)+')<input name="limit" type="number" value="'+S.budget.limit+'"></label>'+
-      S.budget.cats.map((x,i)=>'<label class="f">'+esc(x.name)+' limit<input name="c'+i+'" type="number" value="'+x.limit+'"></label>').join('')+
-      '<label class="f">Categories (comma separated)<input name="cats" value="'+esc(S.budget.cats.map(x=>x.name).join(', '))+'"></label>'+
+    b.innerHTML='<div class="sec"><form id="fs">'+
       '<h2>Habits</h2><label class="f">'+esc(WHO)+'\'s habits (comma separated)<input name="hb" value="'+esc(habits().map(x=>x.name).join(', '))+'"></label>'+
       '<h2>Display</h2><label class="f">Your name<input name="nm" value="'+esc(s.name||'')+'"></label><label class="f">City<input name="city" value="'+esc(s.city)+'"></label>'+
       '<label class="f">Latitude, longitude<input name="ll" value="'+s.lat+', '+s.lon+'"></label>'+
@@ -806,20 +725,17 @@ function phRender(){
       '<label class="f">Apple Calendar link (iCloud public calendar URL)<input name="ics" value="'+esc(s.ics)+'" placeholder="webcal://p…icloud.com/published/…"></label>'+
       '<button class="btn">Save</button></form>'+
       '<h2>Spotify</h2>'+(s.spotify&&s.spotify.refresh?'<p class="empty">Connected. Now playing shows on the TV.</p><button class="btn" id="spx" type="button" style="background:var(--card);color:var(--ink)">Disconnect</button>':'<label class="f">Spotify Client ID (see SETUP.md)<input id="spid" value="'+esc((s.spotify&&s.spotify.clientId)||'')+'"></label><button class="btn" id="spc" type="button" style="background:#1db954">Connect Spotify</button>')+
-      '<h2>Notifications</h2>'+(pushOn()?'<p class="empty">On for '+esc(WHO)+' Morning brief at 9, deadline warnings, habit nag at 21:00, budget alerts and partner pings.</p>':'<p class="empty">Morning brief, deadline warnings, habit nag, budget alerts, partner pings.</p>')+'<button class="btn" id="pushBtn2" type="button">'+(pushOn()?'Re-register this phone':'Turn on notifications')+'</button>'+
+      '<h2>Notifications</h2>'+(pushOn()?'<p class="empty">On for '+esc(WHO)+' Morning brief at 9, deadline warnings, habit nag at 21:00 and partner pings.</p>':'<p class="empty">Morning brief, deadline warnings, habit nag, partner pings.</p>')+'<button class="btn" id="pushBtn2" type="button">'+(pushOn()?'Re-register this phone':'Turn on notifications')+'</button>'+
       '<h2>This phone</h2><p class="empty">Signed in as <b>'+esc(WHO)+'</b>. People: '+esc(P().join(', '))+'</p><button class="btn" id="swme" type="button" style="background:var(--card);color:var(--ink)">Switch person</button>'+
       '<label class="f" style="margin-top:12px">People in the house (comma separated)<input id="ppl" value="'+esc(P().join(', '))+'"></label><button class="btn" id="pplsave" type="button" style="background:var(--card);color:var(--ink)">Save people</button>'+
       '<h2>Links</h2><p class="empty">TV link: <span style="word-break:break-all">'+esc(location.origin+location.pathname+'#tv'+(KEY?'&k='+KEY:''))+'</span></p></div>';
     $('#fs').onsubmit=e=>{e.preventDefault();const f=new FormData(e.target);
-      S.budget.limit=+f.get('limit');S.budget.cats.forEach((x,i)=>x.limit=+f.get('c'+i)||0);
-      const names=String(f.get('cats')).split(',').map(x=>x.trim()).filter(Boolean);
-      S.budget.cats=names.map(n=>S.budget.cats.find(x=>x.name===n)||{name:n,limit:0});
       const ll=String(f.get('ll')).split(',').map(Number);
       const hn=String(f.get('hb')).split(',').map(x=>x.trim()).filter(Boolean);const mine=hn.map(n=>habits().find(x=>x.name===n)||{id:uid(),who:WHO,name:n,log:{}});S.habits=habitsAll().filter(h=>h.who!==WHO).concat(mine);
       Object.assign(S.settings,{name:String(f.get('nm')).trim(),city:f.get('city'),lat:ll[0]||s.lat,lon:ll[1]||s.lon,nightFrom:+f.get('nf'),nightTo:+f.get('nt'),ics:String(f.get('ics')).trim(),calFilter:String(f.get('cf')).trim()});
       save();phRender();toast('Saved')};
     const spc=$('#spc');if(spc)spc.onclick=()=>spConnect($('#spid').value.trim());
-    $('#swme').onclick=()=>chooseMe();$('#pplsave').onclick=()=>{const np=$('#ppl').value.split(',').map(x=>x.trim()).filter(Boolean);if(np.length){const old=P();S.people=np;np.forEach((p,i)=>{if(!S.budgets[p]&&old[i]&&S.budgets[old[i]])S.budgets[p]=S.budgets[old[i]]});migrate();save();phRender();toast('Saved')}};
+    $('#swme').onclick=()=>chooseMe();$('#pplsave').onclick=()=>{const np=$('#ppl').value.split(',').map(x=>x.trim()).filter(Boolean);if(np.length){S.people=np;migrate();save();phRender();toast('Saved')}};
     const spx=$('#spx');if(spx)spx.onclick=()=>{S.settings.spotify=null;save();phRender()};
   }
 }
@@ -862,7 +778,7 @@ async function enablePush(){
 }
 const pushOn=()=>{try{return localStorage.getItem('jai_push2')==='1'&&Notification.permission==='granted'}catch(e){return false}};
 function chooseMe(){
-  const b=$('#pbody');b.innerHTML='<div class="sec"><h2>Who\'s phone is this?</h2><p class="empty">Jeremiah uses this for your habits and your budget. Shared tasks and calendar stay shared.</p>'+P().map(p=>'<button class="btn" style="width:100%;margin:6px 0" data-me="'+esc(p)+'">'+esc(p)+'</button>').join('')+'</div>';
+  const b=$('#pbody');b.innerHTML='<div class="sec"><h2>Who\'s phone is this?</h2><p class="empty">Jeremiah uses this for your habits and goals. Shared tasks and calendar stay shared.</p>'+P().map(p=>'<button class="btn" style="width:100%;margin:6px 0" data-me="'+esc(p)+'">'+esc(p)+'</button>').join('')+'</div>';
   b.querySelectorAll('[data-me]').forEach(x=>x.onclick=()=>{try{localStorage.setItem('jai_me',x.dataset.me)}catch(e){}setWho(x.dataset.me);tab='today';phRender();toast('Hey '+x.dataset.me+'')});
 }
 function startPhone(){
@@ -874,7 +790,8 @@ function startPhone(){
   $('#qa').onsubmit=e=>{e.preventDefault();const m=quickAdd($('#qi').value);$('#qi').value='';if(m){toast(m);phRender()}};
   document.querySelectorAll('#ptabs button').forEach(x=>x.onclick=()=>{tab=x.dataset.t;phRender();scrollTo(0,0)});
   $('#pbody').addEventListener('click',e=>{if(e.target.id==='pushBtn'||e.target.id==='pushBtn2'){enablePush();return}const hp=e.target.closest('[data-hbp]');if(hp){const h=habitsAll().find(x=>x.id===hp.dataset.hbp);if(h){const t=today();if(h.log[t])delete h.log[t];else{h.log[t]=true;const n=streak(h);toast(n>1?h.name+' · '+n+' day streak':h.name+' done')}save();phRender()}return}const it=e.target.closest('.it[data-id]');if(!it)return;const arr=S[it.dataset.k],x=arr.find(y=>y.id===it.dataset.id);if(!x)return;
-    if(e.target.classList.contains('b')){x.done=!x.done;save();phRender()}
+    if(e.target.classList.contains('b')&&it.dataset.k==='goals'){toast(stepGoal(x));phRender()}
+    else if(e.target.classList.contains('b')){x.done=!x.done;save();phRender()}
     else if(e.target.classList.contains('x')){S[it.dataset.k]=arr.filter(y=>y!==x);save();phRender();toast('Deleted')}});
   document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!DEMO)load().then(phRender)});
 }

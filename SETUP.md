@@ -40,8 +40,7 @@ Your links:
 ## Quick add cheat sheet (phone)
 | Type | Becomes |
 |---|---|
-| `12.50 lunch` | Expense, auto-sorted to Food |
-| `30 going out drinks` | Expense in Going out |
+| `goal read 5 books` | Goal, counts up to 5 |
 | `420 income horeca` | Income |
 | `gym tomorrow 18:00` | Event |
 | `call mom fri` | Todo due Friday |
@@ -56,5 +55,5 @@ The "smart" bits are rules, not AI: pace warnings, categories at 80% or more, sa
 4. Phone app > Setup > paste the Client ID > **Connect Spotify** > approve. The TV picks it up within 10 seconds.
 
 ## First run on the TV
-The first time Jeremiah opens it walks you through name, city and budget with the remote. To redo it, go to Settings > Run setup again.
+The first time Jeremiah opens it walks you through name and city with the remote. To redo it, go to Settings > Run setup again.
 If the Firestick feels laggy, it's the frosted-glass blur. Tell Claude and it'll add a "lite mode".
