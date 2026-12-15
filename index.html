@@ -638,7 +638,7 @@ function tvRender(){
 /* ---- focus timer ---- */
 const FOC={len:25,end:0,start:0,t:null};
 function focLog(ms){const L=S.laptop;if(!L)return;const t=today();L.focus[t]=(L.focus[t]||0)+ms/60000;save()}
-function focStop(early){if(!FOC.end)return;focLog(Math.min(Date.now(),FOC.end)-FOC.start);FOC.end=0;clearInterval(FOC.t);if(!early){toast2(pick(['Focus session done. Built different.','Session done. Take 5, chud.','Locked in. Respect.']));try{window.Android&&Android.speak&&Android.speak('Focus session done.')}catch(e){}}}
+function focStop(early){if(!FOC.end)return;focLog(Math.min(Date.now(),FOC.end)-FOC.start);FOC.end=0;clearInterval(FOC.t);if(!early){toast2(pick(['Focus session done. Built different.','Session done. Take 5, chud.','Locked in. Respect.']));}}
 function focTick(){clearInterval(FOC.t);FOC.t=setInterval(()=>{const el=document.getElementById('ftime');const r=FOC.end-Date.now();if(r<=0){focStop(false);if(cur==='laptop')tvRender();return}if(el)el.textContent=pad(Math.floor(r/60000))+':'+pad(Math.floor(r%60000/1000))},1000)}
 /* ---- habits ---- */
 function habitsAll(){if(!S.habits){S.habits=[{id:uid(),who:P()[0],name:'Gym',log:{}},{id:uid(),who:P()[0],name:'Dutch practice',log:{}},{id:uid(),who:P()[0],name:'Drink 2L water',log:{}}];migrate()}return S.habits}
@@ -701,7 +701,7 @@ function intro(){
   const el=$('#intro');el.classList.remove('hide','out');el.innerHTML=el.innerHTML;$('#logoBig').innerHTML=LOGO;
   $('#introP').textContent=g;$('#introS').textContent=lines[0]||'';
   $('#introB').innerHTML=[[cd[0]?fmtLeft(cd[0].at-Date.now()).slice(0,2).join(' '):'Clear','next deadline'],[S.settings.cur+Math.round(M.perDay),'per day'],[hb.filter(x=>x.log[today()]).length+'/'+hb.length,'habits today']].map(x=>'<div class="glass">'+esc(x[0])+'<small>'+esc(x[1])+'</small></div>').join('');
-  setTimeout(()=>{try{if(window.Android&&Android.speak){Android.speak(g+' '+lines.join(' '));return}if('speechSynthesis'in window){speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(g+' '+lines.join(' '));u.lang='en-GB';u.pitch=.9;u.rate=1.02;const vs=speechSynthesis.getVoices();const v=vs.find(x=>/Daniel|Google UK English Male|en.GB/.test(x.name+' '+x.lang));if(v)u.voice=v;speechSynthesis.speak(u)}}catch(e){}},1600);
+  
   const end=()=>{el.classList.add('out');setTimeout(()=>el.classList.add('hide'),1000);removeEventListener('keydown',end,true);try{window.Android&&Android.stop&&0}catch(e){}};
   setTimeout(end,9000);setTimeout(()=>addEventListener('keydown',end,true),300);
 }
