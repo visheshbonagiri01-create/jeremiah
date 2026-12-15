@@ -845,7 +845,7 @@ async function apSetup(){
   let tk;try{tk=await rpc('hq_tap_token',{p_key:KEY,p_who:WHO})}catch(e){}
   if(!tk){toast('Could not get your token');return}
   const row=(l,v)=>'<div class="it"><span style="word-break:break-all"><small style="display:block">'+l+'</small>'+esc(v)+'</span><button class="btn" type="button" data-cp="'+esc(v)+'">Copy</button></div>';
-  const step=(n,h)=>'<p class="empty"><b>'+n+'.</b> '+h+'</p>';
+  const step=(n,h)=>'<p class="empty">'+(n?'<b>'+n+'.</b> ':'')+h+'</p>';
   $('#apbox').innerHTML=step(1,'Open Shortcuts, Automation, +, then Transaction (or Wallet). Pick your cards, choose Run Immediately, Next.')+
     step(2,'New Blank Automation. Add the action Get Contents of URL and paste this:')+row('URL',CFG.supabaseUrl+'/rest/v1/rpc/hq_tap')+
     step(3,'Open the arrow on that action. Set Method to POST. Under Headers add one:')+row('Header name','apikey')+row('Header value',CFG.anonKey)+
