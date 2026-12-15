@@ -342,22 +342,6 @@ async function rpc(fn,args){
 async function load(){
   if(DEMO){try{S=JSON.parse(localStorage.getItem('jai_demo8'))}catch(e){}S=S||demoMoney(sample());migrate();return}
   const d=await rpc('hq_get',{p_key:KEY});S=d&&d.todos?d:blank();migrate();lastSync=Date.now();
-  if(d&&d.todos)await mergeTaps();
-}
-/* ---------- Apple Pay taps ---------- */
-const SHOPS=[['food',/\b(ah|albert heijn|jumbo|lidl|aldi|plus|dirk|spar|brood|bakker\w*|bakery|caf[eé]|coffee|starbucks|mcdonald'?s?|kfc|burger\w*|pizza\w*|d[oö]ner|kebab|sushi|restaurant|eetcafe|thuisbezorgd|uber ?eats|subway|febo|bagels?)\b/i],['going out',/\b(club|bar|pub|kroeg|annabel|tickets?|cinema|pathe|pathé|festival)\b/i],['clothes',/\b(zara|h ?& ?m|nike|adidas|primark|uniqlo|bershka|pull ?& ?bear|zalando|jd sports|weekday)\b/i],['transport',/\b(ns|ret|gvb|htm|ov ?pay|ovpay|uber|bolt|shell|felyx|check|arriva|connexxion)\b/i]];
-function tapCat(who,m){
-  const cs=(S.budgets[who]||S.budget).cats,by=n=>cs.find(c=>c.name.toLowerCase()===n);
-  for(const[k,re]of SHOPS)if(re.test(m)&&by(k))return by(k).name;
-  return(by('other')||cs[cs.length-1]||{name:'Other'}).name;
-}
-async function mergeTaps(){
-  try{
-    const a=await rpc('hq_taps',{p_key:KEY});if(!Array.isArray(a)||!a.length)return;
-    const seen=S.tapSeen=S.tapSeen||{};let n=0;
-    a.forEach(x=>{if(seen[x.id])return;seen[x.id]=x.date;n++;if(!S.expenses.some(e=>e.id===x.id))S.expenses.push({who:P().indexOf(x.who)>=0?x.who:P()[0],id:x.id,amount:+x.amount,cat:tapCat(x.who,x.merchant),note:x.merchant,date:x.date})});
-    if(n){const old=addDays(today(),-60);Object.keys(seen).forEach(k=>{if(seen[k]<old)delete seen[k]});save()}
-  }catch(e){}
 }
 let saveT;
 function save(){
@@ -823,7 +807,6 @@ function phRender(){
       '<button class="btn">Save</button></form>'+
       '<h2>Spotify</h2>'+(s.spotify&&s.spotify.refresh?'<p class="empty">Connected. Now playing shows on the TV.</p><button class="btn" id="spx" type="button" style="background:var(--card);color:var(--ink)">Disconnect</button>':'<label class="f">Spotify Client ID (see SETUP.md)<input id="spid" value="'+esc((s.spotify&&s.spotify.clientId)||'')+'"></label><button class="btn" id="spc" type="button" style="background:#1db954">Connect Spotify</button>')+
       '<h2>Notifications</h2>'+(pushOn()?'<p class="empty">On for '+esc(WHO)+' Morning brief at 9, deadline warnings, habit nag at 21:00, budget alerts and partner pings.</p>':'<p class="empty">Morning brief, deadline warnings, habit nag, budget alerts, partner pings.</p>')+'<button class="btn" id="pushBtn2" type="button">'+(pushOn()?'Re-register this phone':'Turn on notifications')+'</button>'+
-      (DEMO?'':'<h2>Apple Pay auto log</h2><div id="apbox"><p class="empty">Logs what you pay with your iPhone, on '+esc(WHO)+'\'s budget.</p><button class="btn" id="apgo" type="button">Set up Apple Pay</button></div>')+
       '<h2>This phone</h2><p class="empty">Signed in as <b>'+esc(WHO)+'</b>. People: '+esc(P().join(', '))+'</p><button class="btn" id="swme" type="button" style="background:var(--card);color:var(--ink)">Switch person</button>'+
       '<label class="f" style="margin-top:12px">People in the house (comma separated)<input id="ppl" value="'+esc(P().join(', '))+'"></label><button class="btn" id="pplsave" type="button" style="background:var(--card);color:var(--ink)">Save people</button>'+
       '<h2>Links</h2><p class="empty">TV link: <span style="word-break:break-all">'+esc(location.origin+location.pathname+'#tv'+(KEY?'&k='+KEY:''))+'</span></p></div>';
@@ -835,25 +818,10 @@ function phRender(){
       const hn=String(f.get('hb')).split(',').map(x=>x.trim()).filter(Boolean);const mine=hn.map(n=>habits().find(x=>x.name===n)||{id:uid(),who:WHO,name:n,log:{}});S.habits=habitsAll().filter(h=>h.who!==WHO).concat(mine);
       Object.assign(S.settings,{name:String(f.get('nm')).trim(),city:f.get('city'),lat:ll[0]||s.lat,lon:ll[1]||s.lon,nightFrom:+f.get('nf'),nightTo:+f.get('nt'),ics:String(f.get('ics')).trim(),calFilter:String(f.get('cf')).trim()});
       save();phRender();toast('Saved')};
-    const ap=$('#apgo');if(ap)ap.onclick=apSetup;
     const spc=$('#spc');if(spc)spc.onclick=()=>spConnect($('#spid').value.trim());
     $('#swme').onclick=()=>chooseMe();$('#pplsave').onclick=()=>{const np=$('#ppl').value.split(',').map(x=>x.trim()).filter(Boolean);if(np.length){const old=P();S.people=np;np.forEach((p,i)=>{if(!S.budgets[p]&&old[i]&&S.budgets[old[i]])S.budgets[p]=S.budgets[old[i]]});migrate();save();phRender();toast('Saved')}};
     const spx=$('#spx');if(spx)spx.onclick=()=>{S.settings.spotify=null;save();phRender()};
   }
-}
-async function apSetup(){
-  let tk;try{tk=await rpc('hq_tap_token',{p_key:KEY,p_who:WHO})}catch(e){}
-  if(!tk){toast('Could not get your token');return}
-  const row=(l,v)=>'<div class="it"><span style="word-break:break-all"><small style="display:block">'+l+'</small>'+esc(v)+'</span><button class="btn" type="button" data-cp="'+esc(v)+'">Copy</button></div>';
-  const step=(n,h)=>'<p class="empty"><b>'+n+'.</b> '+h+'</p>';
-  $('#apbox').innerHTML=step(1,'Open Shortcuts, Automation, +, then Transaction (or Wallet). Pick your cards, choose Run Immediately, Next.')+
-    step(2,'New Blank Automation. Add the action Get Contents of URL and paste this:')+row('URL',CFG.supabaseUrl+'/rest/v1/rpc/hq_tap')+
-    step(3,'Open the arrow on that action. Set Method to POST. Under Headers add one:')+row('Header name','apikey')+row('Header value',CFG.anonKey)+
-    step(4,'Request Body is JSON. Add three Text fields:')+row('Field 1 name','token')+row('Field 1 value',tk)+
-    row('Field 2 name','amount')+step('','Value: Shortcut Input, tap it again, choose Amount.')+
-    row('Field 3 name','merchant')+step('','Value: Shortcut Input, tap it again, choose Merchant.')+
-    step(5,'Tap Done. Your next tap shows up here under Money.');
-  $('#apbox').querySelectorAll('[data-cp]').forEach(e=>e.onclick=()=>navigator.clipboard.writeText(e.dataset.cp).then(()=>toast('Copied')).catch(()=>toast('Hold the text to copy it')));
 }
 const spRedirect=()=>location.origin+location.pathname;
 async function spConnect(cid){
